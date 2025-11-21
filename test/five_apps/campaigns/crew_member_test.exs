@@ -44,7 +44,7 @@ defmodule FiveApps.Campaigns.CrewMemberTest do
     # T007: Test is_leader can be set to true
     test "can be set to true", %{user: user, crew_a: crew} do
       {:ok, updated} =
-        Campaigns.set_crew_member_leader(crew, %{is_leader: true}, actor: user)
+        Campaigns.update_crew_member(crew, %{is_leader: true}, actor: user)
 
       assert updated.is_leader == true
     end
@@ -57,11 +57,11 @@ defmodule FiveApps.Campaigns.CrewMemberTest do
     } do
       # Set crew_a as leader
       {:ok, _} =
-        Campaigns.set_crew_member_leader(crew_a, %{is_leader: true}, actor: user)
+        Campaigns.update_crew_member(crew_a, %{is_leader: true}, actor: user)
 
       # Set crew_b as leader
       {:ok, _} =
-        Campaigns.set_crew_member_leader(crew_b, %{is_leader: true}, actor: user)
+        Campaigns.update_crew_member(crew_b, %{is_leader: true}, actor: user)
 
       # Verify only crew_b is leader
       reloaded_a = Campaigns.get_crew_member!(crew_a.id)
@@ -74,14 +74,75 @@ defmodule FiveApps.Campaigns.CrewMemberTest do
     # T009: Test removing leader designation
     test "allows removing leader", %{user: user, crew_a: crew} do
       {:ok, updated} =
-        Campaigns.set_crew_member_leader(crew, %{is_leader: true}, actor: user)
+        Campaigns.update_crew_member(crew, %{is_leader: true}, actor: user)
 
       assert updated.is_leader == true
 
       {:ok, updated} =
-        Campaigns.set_crew_member_leader(updated, %{is_leader: false}, actor: user)
+        Campaigns.update_crew_member(updated, %{is_leader: false}, actor: user)
 
       assert updated.is_leader == false
+    end
+  end
+
+  describe "status attributes (is_kia and is_sick_bay)" do
+    setup do
+      user = generate(user())
+
+      {:ok, campaign} =
+        Campaigns.create_campaign(%{name: "Test Campaign"}, actor: user)
+
+      {:ok, crew_member} =
+        Campaigns.create_crew_member(
+          %{
+            name: "Test Member",
+            species: "Human",
+            campaign_id: campaign.id
+          },
+          actor: user
+        )
+
+      %{user: user, campaign: campaign, crew_member: crew_member}
+    end
+
+    # T012: Test new crew member has default status values
+    test "new crew member has default status values (is_kia: false, is_sick_bay: false)", %{
+      crew_member: crew_member
+    } do
+      assert crew_member.is_kia == false
+      assert crew_member.is_sick_bay == false
+    end
+
+    # T013: Test can update crew member to KIA status
+    test "can update crew member to KIA status", %{user: user, crew_member: crew_member} do
+      {:ok, updated} =
+        Campaigns.update_crew_member(crew_member, %{is_kia: true}, actor: user)
+
+      assert updated.is_kia == true
+    end
+
+    # T014: Test can update crew member to sick bay status
+    test "can update crew member to sick bay status", %{user: user, crew_member: crew_member} do
+      {:ok, updated} =
+        Campaigns.update_crew_member(crew_member, %{is_sick_bay: true}, actor: user)
+
+      assert updated.is_sick_bay == true
+    end
+
+    # T015: Test crew member can have both statuses simultaneously
+    test "crew member can have both statuses simultaneously", %{
+      user: user,
+      crew_member: crew_member
+    } do
+      {:ok, updated} =
+        Campaigns.update_crew_member(
+          crew_member,
+          %{is_kia: true, is_sick_bay: true},
+          actor: user
+        )
+
+      assert updated.is_kia == true
+      assert updated.is_sick_bay == true
     end
   end
 end

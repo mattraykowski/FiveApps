@@ -18,7 +18,7 @@ defmodule FiveApps.Campaigns.CrewMember do
     defaults [:read]
 
     create :create do
-      accept [:name, :species, :campaign_id]
+      accept [:name, :species, :campaign_id, :is_kia, :is_sick_bay]
       argument :weapons, {:array, :map}, default: []
 
       change manage_relationship(:weapons, type: :direct_control)
@@ -40,7 +40,9 @@ defmodule FiveApps.Campaigns.CrewMember do
         :savvy,
         :luck,
         :experience,
-        :is_leader
+        :is_leader,
+        :is_kia,
+        :is_sick_bay
       ]
 
       require_atomic? false
@@ -110,6 +112,18 @@ defmodule FiveApps.Campaigns.CrewMember do
     end
 
     attribute :is_leader, :boolean do
+      default false
+      allow_nil? false
+      public? true
+    end
+
+    attribute :is_kia, :boolean do
+      default false
+      allow_nil? false
+      public? true
+    end
+
+    attribute :is_sick_bay, :boolean do
       default false
       allow_nil? false
       public? true

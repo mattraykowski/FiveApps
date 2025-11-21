@@ -89,7 +89,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
     {show_kia, show_sick_bay} =
       case toggle_filter do
         "kia" -> {not show_kia, show_sick_bay}
-        "sick_bay" -> {show_kia, not show_sick_bay}
+        "sick-bay" -> {show_kia, not show_sick_bay}
         _ -> {show_kia, show_sick_bay}
       end
 
@@ -338,5 +338,11 @@ defmodule FiveAppsWeb.Campaigns.Show do
     Campaigns.get_campaign!(id,
       load: [:ship, :stash, crew_members: [:weapons]]
     )
+  end
+
+  defp filter_crew_members(crew_members, show_kia, show_sick_bay) do
+    Enum.filter(crew_members, fn crew_member ->
+      (show_kia or not crew_member.is_kia) and (show_sick_bay or not crew_member.is_sick_bay)
+    end)
   end
 end

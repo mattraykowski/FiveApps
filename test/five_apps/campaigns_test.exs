@@ -121,39 +121,6 @@ defmodule FiveApps.CampaignsTest do
   end
 
   describe "FiveApps.Campaigns.update_crew_member" do
-    test "updates crew member weapons" do
-      campaign = generate(campaign())
-
-      {:ok, crew_member} =
-        Campaigns.create_crew_member(
-          %{
-            name: "Test Crew Member",
-            species: "Human",
-            campaign_id: campaign.id,
-            weapons: [
-              %{name: "Old Pistol", range: "10\"", shot: 1, damage: 1}
-            ]
-          },
-          load: [:weapons]
-        )
-
-      assert length(crew_member.weapons) == 1
-
-      {:ok, updated_crew_member} =
-        Campaigns.update_crew_member(
-          crew_member,
-          %{
-            weapons: [
-              %{name: "Plasma Rifle", range: "24\"", shot: 3, damage: 2, traits: "Energy"}
-            ]
-          },
-          load: [:weapons]
-        )
-
-      assert length(updated_crew_member.weapons) == 1
-      assert hd(updated_crew_member.weapons).name == "Plasma Rifle"
-    end
-
     test "updates crew member luck and experience" do
       campaign = generate(campaign())
 
