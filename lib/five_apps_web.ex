@@ -92,6 +92,7 @@ defmodule FiveAppsWeb do
 
       # Record-sheet components from the design system (DESIGN.md)
       import FiveAppsWeb.Components.RecordSheet
+      import FiveAppsWeb.Components.Crew
 
       # Common modules used in templates
       alias FiveAppsWeb.Layouts

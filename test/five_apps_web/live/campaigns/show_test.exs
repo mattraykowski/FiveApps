@@ -244,7 +244,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       view |> element("[phx-click='toggle_crew_filter'][phx-value-crew='kia']") |> render_click()
 
       # Assert KIA badge is present on the crew member card
-      assert view |> has_element?(".badge", "KIA")
+      assert view |> has_element?("[role=status]", "KIA")
     end
 
     # T030: Test Sick Bay crew member shows Sick Bay badge on card
@@ -271,7 +271,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Assert Sick Bay badge is present on the crew member card
-      assert view |> has_element?(".badge", "Sick Bay")
+      assert view |> has_element?("[role=status]", "Sick Bay")
     end
 
     # T031: Test crew member with no status shows no status badges
@@ -286,8 +286,8 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Assert no KIA or Sick Bay badges are present
-      refute view |> has_element?(".badge", "KIA")
-      refute view |> has_element?(".badge", "Sick Bay")
+      refute view |> has_element?("[role=status]", "KIA")
+      refute view |> has_element?("[role=status]", "Sick Bay")
     end
 
     # T032: Test crew member with both statuses shows both badges
@@ -318,8 +318,8 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       view |> element("[phx-click='toggle_crew_filter'][phx-value-crew='kia']") |> render_click()
 
       # Assert both badges are present
-      assert view |> has_element?(".badge", "KIA")
-      assert view |> has_element?(".badge", "Sick Bay")
+      assert view |> has_element?("[role=status]", "KIA")
+      assert view |> has_element?("[role=status]", "Sick Bay")
     end
   end
 
@@ -411,6 +411,33 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       assert html =~ "Sick Bay Member"
       # Hidden because has KIA status (KIA filter takes precedence)
       refute html =~ "Both Status Member"
+    end
+
+    test "roster header summarises the crew and the filter chips show counts", %{
+      conn: conn,
+      campaign: campaign
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=crew")
+
+      assert has_element?(view, "h1", "Crew Roster")
+
+      assert render(view) =~
+               "4 Total Personnel • 1 Active Duty • 1 In Sick Bay • 2 Memorialized"
+
+      assert has_element?(
+               view,
+               "button[phx-value-crew='kia'][aria-pressed=false]",
+               "KIA (2)"
+             )
+
+      assert has_element?(
+               view,
+               "button[phx-value-crew='sick-bay'][aria-pressed=true]",
+               "Sick Bay (1)"
+             )
+
+      view |> element("button[phx-value-crew='kia']") |> render_click()
+      assert has_element?(view, "button[phx-value-crew='kia'][aria-pressed=true]")
     end
 
     # T044: Test toggling KIA filter on shows KIA crew members
@@ -604,7 +631,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       updated = Campaigns.get_crew_member!(ctx.crew_member.id, authorize?: false)
       assert updated.species_id == ctx.bot.id
       assert updated.species_subtype_id == nil
-      assert html =~ ~r{Species:</span>\s*Bot\s*</p>}
+      assert html =~ "Bot"
+      # The card's identity line shows the species with no stale "(Swift)" subtype
+      assert has_element?(view, "#crew-member-#{ctx.crew_member.id} p", ~r/^\s*Bot(\s•|\s*$)/)
+      refute has_element?(view, "#crew-member-#{ctx.crew_member.id}", "Bot (")
     end
 
     test "saving a species that needs a subtype without one is rejected", ctx do

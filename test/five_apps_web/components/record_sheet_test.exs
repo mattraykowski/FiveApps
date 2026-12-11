@@ -108,6 +108,16 @@ defmodule FiveAppsWeb.Components.RecordSheetTest do
     end
   end
 
+  describe "empty_state/1" do
+    test "renders a dashed placeholder" do
+      assigns = %{}
+      html = rendered_to_string(~H"<.empty_state>No crew yet.</.empty_state>")
+
+      assert html =~ "No crew yet."
+      assert html =~ "border-dashed"
+    end
+  end
+
   describe "page_header/1" do
     test "renders title, subtitle and actions above a rule" do
       assigns = %{}

@@ -399,8 +399,14 @@ imported into every LiveView and component. It covers the patterns DaisyUI lacks
 | `<.page_header>` | Title, `:subtitle` summary line, `:actions`, bottom rule |
 | `<.filter_chip>` | Toggle chip with `count`, `active` (sets `aria-pressed`) and hover `tone` |
 
-Build domain components such as `<.crew_card>` on top of these when the views that need
-them are restyled.
+`<.empty_state>` renders the dashed placeholder for an empty list or a filter with no
+matches.
+
+Domain components are built on top of these, one module per area:
+
+| Module | Components / helpers |
+|---|---|
+| `FiveAppsWeb.Components.Crew` (`components/crew.ex`) | `<.crew_card>` (section 7 treatments, stat grid, details, weapons), `<.weapons_table>`; `species_label/1`, `modifier/1` (`+1`), `range_label/1` (`24"`), `crew_counts/1`, `crew_summary/1` |
 
 ### App shell
 `<Layouts.app {assigns}>` (`lib/five_apps_web/components/layouts.ex`) renders the command

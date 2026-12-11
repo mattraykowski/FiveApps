@@ -229,6 +229,32 @@ defmodule FiveAppsWeb.Components.RecordSheet do
   end
 
   # ---------------------------------------------------------------------------
+  # Empty state
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A dashed placeholder for an empty list or a filter with no matches.
+
+  ## Examples
+
+      <.empty_state>No crew members yet.</.empty_state>
+  """
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  def empty_state(assigns) do
+    ~H"""
+    <div class={[
+      "rounded-md border border-dashed border-outline-variant bg-surface-container-low/60 px-5 py-8 text-center",
+      "font-body text-body-md text-on-surface-variant",
+      @class
+    ]}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
   # Page header
   # ---------------------------------------------------------------------------
 

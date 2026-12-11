@@ -694,20 +694,4 @@ defmodule FiveAppsWeb.Campaigns.Show do
       (show_kia or not crew_member.is_kia) and (show_sick_bay or not crew_member.is_sick_bay)
     end)
   end
-
-  defp format_species(crew_member) do
-    cond do
-      crew_member.species && crew_member.species_subtype ->
-        "#{crew_member.species.name} (#{crew_member.species_subtype.name})"
-
-      crew_member.species ->
-        crew_member.species.name
-
-      crew_member.species_name ->
-        crew_member.species_name
-
-      true ->
-        "Unknown"
-    end
-  end
 end
