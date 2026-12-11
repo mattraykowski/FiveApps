@@ -19,8 +19,17 @@ defmodule FiveAppsWeb.Home.IndexTest do
 
       assert has_element?(view, "#game-systems a[href='/register']", "Five Parsecs From Home")
       assert has_element?(view, "#game-systems [role=status]", "Available")
-      assert has_element?(view, "#game-systems article", "Five Leagues From the Borderlands")
-      assert has_element?(view, "#game-systems article", "Planned")
+
+      for planned <- [
+            "Five Parsecs: Planetfall",
+            "Five Parsecs: Tactics",
+            "Five Leagues From the Borderlands",
+            "Forgotten Ruin"
+          ] do
+        assert has_element?(view, "#game-systems article", planned)
+      end
+
+      assert has_element?(view, "#game-systems article [role=status]", "Planned")
     end
 
     test "says the app is an unofficial fan companion", %{conn: conn} do

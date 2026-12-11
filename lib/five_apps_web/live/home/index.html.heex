@@ -76,7 +76,7 @@
       </:subtitle>
     </.page_header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
       <%= for system <- @game_systems do %>
         <.link
           :if={system.status == :available}

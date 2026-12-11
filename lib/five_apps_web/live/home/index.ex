@@ -18,12 +18,36 @@ defmodule FiveAppsWeb.Home.Index do
           "ship debt, the stash, and the patrons and rivals on every world."
     },
     %{
-      code: "SYS-02 • Fantasy",
+      code: "SYS-02 • Colony",
+      name: "Five Parsecs: Planetfall",
+      status: :planned,
+      description:
+        "Builds on Five Parsecs: found a colony on an uncharted world, then " <>
+          "track its growth, research and the expeditions you send out."
+    },
+    %{
+      code: "SYS-03 • Platoon",
+      name: "Five Parsecs: Tactics",
+      status: :planned,
+      description:
+        "Builds on Five Parsecs: larger engagements with squads, vehicles " <>
+          "and support assets under one force roster."
+    },
+    %{
+      code: "SYS-04 • Fantasy",
       name: "Five Leagues From the Borderlands",
       status: :planned,
       description:
         "Fantasy warband campaigns: adventurers, settlements and the threats " <>
           "gathering across the borderlands."
+    },
+    %{
+      code: "SYS-05 • Expedition",
+      name: "Forgotten Ruin",
+      status: :planned,
+      description:
+        "Modern soldiers stranded in a fantasy far future: squad survival, " <>
+          "supplies and mission logs."
     }
   ]
 
