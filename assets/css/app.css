@@ -19,78 +19,231 @@
   themes: false;
 }
 
-/* daisyUI theme plugin. You can update this file by fetching the latest version with:
-  curl -sLO https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.js
-  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
-  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
-@plugin "../vendor/daisyui-theme" {
-  name: "dark";
-  default: false;
-  prefersdark: true;
-  color-scheme: "dark";
-  --color-base-100: oklch(30.33% 0.016 252.42);
-  --color-base-200: oklch(25.26% 0.014 253.1);
-  --color-base-300: oklch(20.15% 0.012 254.09);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(58% 0.233 277.117);
-  --color-primary-content: oklch(96% 0.018 272.314);
-  --color-secondary: oklch(58% 0.233 277.117);
-  --color-secondary-content: oklch(96% 0.018 272.314);
-  --color-accent: oklch(60% 0.25 292.717);
-  --color-accent-content: oklch(96% 0.016 293.756);
-  --color-neutral: oklch(37% 0.044 257.287);
-  --color-neutral-content: oklch(98% 0.003 247.858);
-  --color-info: oklch(58% 0.158 241.966);
-  --color-info-content: oklch(97% 0.013 236.62);
-  --color-success: oklch(60% 0.118 184.704);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
+/* =============================================================================
+   Five Apps design system: "Frontier Terminal & Record Sheet" (see DESIGN.md)
+
+   Every colour role is defined ONCE with light-dark(<Printed Sheet>, <Starship
+   Terminal>). The active theme is chosen by `color-scheme`:
+     - no data-theme ("system")  -> follows the OS preference
+     - data-theme="dark"         -> Starship Terminal
+     - data-theme="light"        -> Printed Sheet
+   Each role becomes a Tailwind colour of the same name (bg-surface-container-low,
+   text-on-surface-variant, border-outline-variant, ...).
+   ============================================================================= */
+
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* `static` emits every token, even ones no class uses yet, so var(--color-*)
+   works everywhere (inline styles, DaisyUI mappings, the /dev/design page). */
+@theme static {
+  /* Accents: primary/secondary are the active game system's accent slots */
+  --color-primary: light-dark(#875300, #ffb964);
+  --color-on-primary: light-dark(#ffffff, #472a00);
+  --color-primary-container: light-dark(#e59524, #e59524);
+  --color-on-primary-container: light-dark(#3b2200, #2b1700);
+  --color-secondary: light-dark(#006b5f, #44e2cd);
+  --color-on-secondary: light-dark(#ffffff, #003731);
+  --color-secondary-container: light-dark(#62fae3, #03c6b2);
+  --color-on-secondary-container: light-dark(#00443c, #00332d);
+  --color-tertiary: light-dark(#00668a, #7bd0ff);
+  --color-on-tertiary: light-dark(#ffffff, #003549);
+  --color-tertiary-container: light-dark(#2bb2eb, #2bb2eb);
+  --color-on-tertiary-container: light-dark(#003549, #002b3d);
+
+  /* Status */
+  --color-error: light-dark(#ba1a1a, #ffb4ab);
+  --color-on-error: light-dark(#ffffff, #690005);
+  --color-error-container: light-dark(#ffdad6, #93000a);
+  --color-on-error-container: light-dark(#93000a, #ffdad6);
+  --color-success: light-dark(#1b6b45, #4cc38a);
+  --color-on-success: light-dark(#ffffff, #052e16);
+  --color-success-container: light-dark(#d1fae5, #0f3d26);
+  --color-on-success-container: light-dark(#064e3b, #a7f3d0);
+
+  /* Surfaces: tonal elevation, lowest to highest */
+  --color-surface: light-dark(#f4f5f7, #0f141c);
+  --color-surface-dim: light-dark(#d6dae5, #090e16);
+  --color-surface-bright: light-dark(#ffffff, #343942);
+  --color-surface-container-lowest: light-dark(#ffffff, #090e16);
+  --color-surface-container-low: light-dark(#eceff4, #171c24);
+  --color-surface-container: light-dark(#e4e8f0, #1b2028);
+  --color-surface-container-high: light-dark(#dce1ec, #252a33);
+  --color-surface-container-highest: light-dark(#d2d8e4, #30353e);
+  --color-surface-variant: light-dark(#e6dfd5, #2c3139);
+  --color-on-surface: light-dark(#171c24, #dee2ee);
+  --color-on-surface-variant: light-dark(#4a443c, #a7abb6);
+  --color-outline: light-dark(#736b61, #727781);
+  --color-outline-variant: light-dark(#c9c0b5, #2c3139);
+  --color-inverse-surface: light-dark(#2c3139, #dee2ee);
+  --color-inverse-on-surface: light-dark(#edf1fc, #2c3139);
+  --color-inverse-primary: light-dark(#ffb964, #875300);
+  --color-scrim: #000000;
+
+  /* Typography */
+  --font-display: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 3rem;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 1.875rem;
+  --text-display-lg-mobile--line-height: 2.125rem;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 2rem;
+  --text-headline-lg--line-height: 2.25rem;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-headline-md--letter-spacing: 0.25px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 1.25rem;
+  --text-headline-sm--line-height: 1.5rem;
+  --text-headline-sm--letter-spacing: 0.25px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.375rem;
+  --text-title-md--font-weight: 600;
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.3125rem;
+  --text-body-sm: 0.75rem;
+  --text-body-sm--line-height: 1.125rem;
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.125rem;
+  --text-label-lg--letter-spacing: 0.75px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 0.6875rem;
+  --text-label-sm--line-height: 0.875rem;
+  --text-label-sm--letter-spacing: 1px;
+  --text-label-sm--font-weight: 700;
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1rem;
+  --text-mono-sm--font-weight: 500;
+
+  /* Motion easing (durations are the duration-* utilities below) */
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* DaisyUI reads these variables. Point them at the design system roles so
+   DaisyUI components (btn, input, modal, ...) follow the same themes. */
+:root {
+  --color-base-100: var(--color-surface);
+  --color-base-200: var(--color-surface-container-low);
+  --color-base-300: var(--color-surface-container-high);
+  --color-base-content: var(--color-on-surface);
+  --color-primary-content: var(--color-on-primary);
+  --color-secondary-content: var(--color-on-secondary);
+  --color-accent: var(--color-tertiary);
+  --color-accent-content: var(--color-on-tertiary);
+  --color-neutral: var(--color-surface-container-highest);
+  --color-neutral-content: var(--color-on-surface);
+  --color-info: var(--color-tertiary);
+  --color-info-content: var(--color-on-tertiary);
+  --color-success-content: var(--color-on-success);
+  --color-warning: var(--color-primary-container);
+  --color-warning-content: var(--color-on-primary-container);
+  --color-error-content: var(--color-on-error);
   --radius-selector: 0.25rem;
   --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.21875rem;
-  --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
   --noise: 0;
 }
 
-@plugin "../vendor/daisyui-theme" {
-  name: "light";
-  default: true;
-  prefersdark: false;
-  color-scheme: "light";
-  --color-base-100: oklch(98% 0 0);
-  --color-base-200: oklch(96% 0.001 286.375);
-  --color-base-300: oklch(92% 0.004 286.32);
-  --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(70% 0.213 47.604);
-  --color-primary-content: oklch(98% 0.016 73.684);
-  --color-secondary: oklch(55% 0.027 264.364);
-  --color-secondary-content: oklch(98% 0.002 247.839);
-  --color-accent: oklch(0% 0 0);
-  --color-accent-content: oklch(100% 0 0);
-  --color-neutral: oklch(44% 0.017 285.786);
-  --color-neutral-content: oklch(98% 0 0);
-  --color-info: oklch(62% 0.214 259.815);
-  --color-info-content: oklch(97% 0.014 254.604);
-  --color-success: oklch(70% 0.14 182.503);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.21875rem;
-  --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
-  --noise: 0;
+@utility duration-state-change {
+  transition-duration: 100ms;
+}
+
+@utility duration-surface-enter {
+  transition-duration: 200ms;
+}
+
+@utility duration-surface-exit {
+  transition-duration: 150ms;
+}
+
+/* Faint 32px console grid for the page canvas */
+@utility terminal-grid {
+  background-image:
+    linear-gradient(to right, rgb(128 138 156 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(128 138 156 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Clipped top-right corner for data-slate panels. Use sparingly. */
+@utility chamfer-tr {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+/* Bring DaisyUI controls in line with DESIGN.md section 4. */
+@layer components {
+  .btn {
+    font-family: var(--font-label);
+    font-size: var(--text-label-lg);
+    font-weight: 600;
+    letter-spacing: 0.75px;
+    text-transform: uppercase;
+    box-shadow: none;
+  }
+
+  /* DaisyUI fills controls with --color-base-100; scope it to the inset field
+     colour. (DaisyUI sets --input-color on .input itself in a higher layer, so
+     borders and focus rings keep DaisyUI's logic, including input-error.) */
+  .input,
+  .select,
+  .textarea {
+    --color-base-100: var(--color-surface-container-lowest);
+  }
+
+  .fieldset-label,
+  .fieldset-legend {
+    font-family: var(--font-label);
+    font-size: var(--text-label-sm);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 /* Add variants based on LiveView classes */

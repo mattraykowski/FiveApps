@@ -1,75 +1,73 @@
 <Layouts.app {assigns}>
-  <.header>
-    <h1>Campaigns</h1>
+  <.page_header title="Campaign Logs">
+    <:subtitle>
+      Open a campaign to pick up at the table, or start a new one.
+    </:subtitle>
     <:actions>
-      <.button color="primary" phx-click={show_modal("create-campaign-modal")}>
-        New Campaign
+      <.button color="primary" phx-click="open_create_modal">
+        <.icon name="hero-plus" class="size-[18px]" /> New Campaign
       </.button>
     </:actions>
-  </.header>
+  </.page_header>
 
-  <.modal id="create-campaign-modal">
-    <:modal_box class="w-11/12 max-w-5xl">
-      <.simple_form for={@form} phx-change="validate" phx-submit="save">
-        <.input field={@form[:name]} type="text" label="Name" required />
-        <.input field={@form[:description]} type="textarea" label="Description" />
+  <.empty_state :if={@campaigns == []}>
+    No campaigns yet. Start a new campaign to log your crew, ship and worlds.
+  </.empty_state>
 
-        <:actions>
-          <.modal_action>
-            <.button color="primary" type="submit" phx-disable-with="Creating...">
-              Create Campaign
-            </.button>
-          </.modal_action>
-        </:actions>
-      </.simple_form>
-    </:modal_box>
-  </.modal>
+  <section
+    :if={@campaigns != []}
+    aria-label="Your campaigns"
+    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
+  >
+    <.campaign_card
+      :for={campaign <- @campaigns}
+      campaign={campaign}
+      href={~p"/campaigns/#{campaign.id}"}
+    />
+  </section>
 
-  <div :if={@campaigns == []} class="p-8 text-center">
-    <.icon name="hero-face-frown" class="w-32 h-32 bg-gray-300" />
-    <br /> No campaigns data to display!
-  </div>
+  <%!-- New Campaign --%>
+  <.dialog
+    :if={@show_create_modal}
+    id="create-campaign-modal"
+    title="New Campaign"
+    on_cancel={JS.push("close_create_modal")}
+  >
+    <.simple_form for={@form} phx-change="validate" phx-submit="save">
+      <.input field={@form[:name]} type="text" label="Campaign Name" required />
+      <.input
+        field={@form[:description]}
+        type="textarea"
+        label="Description"
+        rows="3"
+        placeholder="Who is the crew, and what are they after?"
+      />
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_create_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Creating...">
+          Create Campaign
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-  <%= if @campaigns != [] do %>
-    <div class="mb-4 text-sm text-gray-500">
-      Click on a campaign to view or edit its details.
-    </div>
-  <% end %>
-
-  <.list :for={campaign <- @campaigns} class="base-bg-100 rounded-box shadow-md">
-    <:item>
-      <div class="list-col-grow">
-        <div>{campaign.name}</div>
-        <div class="text-xs">{campaign.description}</div>
-      </div>
-
-      <a href={~p"/campaigns/#{campaign.id}"} class="btn-sm">
-        <.icon name="hero-play-solid" class="size-4 opacity-75 hover:opacity-100" />
-      </a>
-      <.button ghost phx-click={show_modal("delete-campaign-modal-#{campaign.id}")} class="btn-sm">
-        <.icon name="hero-trash-solid" class="size-4 opacity-75 hover:opacity-100" />
+  <%!-- Delete Campaign --%>
+  <.dialog
+    :if={@campaign_to_delete}
+    id="delete-campaign-modal"
+    title="Delete Campaign"
+    tone="danger"
+    on_cancel={JS.push("close_delete_campaign_modal")}
+  >
+    <p class="font-body text-body-md text-on-surface">
+      Delete <span class="font-semibold">{@campaign_to_delete.name}</span>? Its crew, ship,
+      stash and worlds are deleted with it. This can't be undone.
+    </p>
+    <.dialog_actions>
+      <.button type="button" outline phx-click="close_delete_campaign_modal">Cancel</.button>
+      <.button type="button" color="error" phx-click="confirm_delete_campaign">
+        Delete Campaign
       </.button>
-
-      <.modal id={"delete-campaign-modal-#{campaign.id}"}>
-        <:modal_box>
-          <h3 class="font-bold text-lg">Confirm Deletion</h3>
-          <p class="py-4">Are you sure you want to delete the campaign "{campaign.name}"?</p>
-
-          <.modal_action>
-            <.button phx-click={hide_modal("delete-campaign-modal-#{campaign.id}")}>
-              Cancel
-            </.button>
-            <.button
-              color="error"
-              phx-click="delete"
-              phx-value-id={campaign.id}
-              phx-disable-with="Deleting..."
-            >
-              Delete
-            </.button>
-          </.modal_action>
-        </:modal_box>
-      </.modal>
-    </:item>
-  </.list>
+    </.dialog_actions>
+  </.dialog>
 </Layouts.app>

@@ -22,27 +22,6 @@ defmodule FiveAppsWeb.Campaigns.Show do
   end
 
   defp mount_campaign(campaign, socket) do
-    form =
-      Campaigns.form_to_update_campaign(campaign,
-        actor: socket.assigns.current_user,
-        forms: [
-          ship: [
-            type: :single,
-            resource: FiveApps.Campaigns.Ship,
-            create_action: :create,
-            update_action: :update,
-            data: campaign.ship
-          ],
-          stash: [
-            resource: FiveApps.Campaigns.Stash,
-            create_action: :create,
-            update_action: :update,
-            data: campaign.stash
-          ]
-        ]
-      )
-      |> AshPhoenix.Form.ensure_can_submit!()
-
     crew_member_form =
       AshPhoenix.Form.for_create(FiveApps.Campaigns.CrewMember, :create,
         actor: socket.assigns.current_user
@@ -67,7 +46,8 @@ defmodule FiveAppsWeb.Campaigns.Show do
       |> assign(:crew_member_for_weapon, nil)
       |> assign(:weapon_to_edit, nil)
       |> assign(:campaign, campaign)
-      |> assign(:form, to_form(form))
+      |> assign(:page_title, campaign.name)
+      |> assign(:form, campaign_form(campaign, socket.assigns.current_user))
       |> assign(:crew_member_form, crew_member_form)
       |> assign(:edit_crew_member_form, nil)
       |> assign(:weapon_form, nil)
@@ -92,6 +72,13 @@ defmodule FiveAppsWeb.Campaigns.Show do
     {:ok, socket}
   end
 
+  @tabs ~w(general crew worlds turns)
+
+  def handle_params(params, _uri, socket) do
+    tab = if params["tab"] in @tabs, do: params["tab"], else: "general"
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
   def handle_event("validate", %{"form" => form_data}, socket) do
     socket =
       update(socket, :form, fn form ->
@@ -103,20 +90,22 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
   def handle_event("save", %{"form" => form_data}, socket) do
     case AshPhoenix.Form.submit(socket.assigns.form, params: form_data) do
-      {:ok, _} ->
+      {:ok, updated} ->
+        campaign = fetch_campaign(updated.id, socket.assigns.current_user)
+
         {:noreply,
          socket
+         |> assign(
+           campaign: campaign,
+           page_title: campaign.name,
+           form: campaign_form(campaign, socket.assigns.current_user)
+         )
          |> put_flash(:info, "Campaign updated successfully")}
 
       {:error, form} ->
         {:noreply,
          socket |> assign(:form, form) |> put_flash(:error, "Failed to update campaign")}
     end
-  end
-
-  def handle_event("toggle_tab", %{"tab" => tab}, socket) do
-    socket = socket |> assign(:active_tab, tab)
-    {:noreply, socket}
   end
 
   def handle_event("toggle_crew_filter", %{"crew" => toggle_filter}, socket) do
@@ -674,6 +663,30 @@ defmodule FiveAppsWeb.Campaigns.Show do
     end
   end
 
+  defp campaign_form(campaign, actor) do
+    campaign
+    |> Campaigns.form_to_update_campaign(
+      actor: actor,
+      forms: [
+        ship: [
+          type: :single,
+          resource: FiveApps.Campaigns.Ship,
+          create_action: :create,
+          update_action: :update,
+          data: campaign.ship
+        ],
+        stash: [
+          resource: FiveApps.Campaigns.Stash,
+          create_action: :create,
+          update_action: :update,
+          data: campaign.stash
+        ]
+      ]
+    )
+    |> AshPhoenix.Form.ensure_can_submit!()
+    |> to_form()
+  end
+
   defp fetch_campaign(id, actor) do
     Campaigns.get_campaign!(id,
       actor: actor,
@@ -690,21 +703,5 @@ defmodule FiveAppsWeb.Campaigns.Show do
     Enum.filter(crew_members, fn crew_member ->
       (show_kia or not crew_member.is_kia) and (show_sick_bay or not crew_member.is_sick_bay)
     end)
-  end
-
-  defp format_species(crew_member) do
-    cond do
-      crew_member.species && crew_member.species_subtype ->
-        "#{crew_member.species.name} (#{crew_member.species_subtype.name})"
-
-      crew_member.species ->
-        crew_member.species.name
-
-      crew_member.species_name ->
-        crew_member.species_name
-
-      true ->
-        "Unknown"
-    end
   end
 end

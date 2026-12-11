@@ -82,7 +82,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
       # Click crew tab
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Open edit modal
       view
@@ -103,7 +103,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     } do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       view
       |> element(
@@ -115,6 +115,34 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     end
 
     # T019: Test can mark crew member as KIA via edit form
+    test "edit form covers every stat, including luck and experience", %{
+      conn: conn,
+      campaign: campaign,
+      crew_member: crew_member
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=crew")
+
+      view
+      |> element(
+        "button[phx-click='open_edit_modal'][phx-value-crew_member_id='#{crew_member.id}']"
+      )
+      |> render_click()
+
+      assert has_element?(view, "#edit-crew-member-modal", "Edit Crew Member")
+
+      for stat <- ~w(reactions speed combat toughness savvy luck experience) do
+        assert has_element?(view, "input[type=number][name='form[#{stat}]']")
+      end
+
+      view
+      |> element("form[phx-submit='save_edit_crew_member']")
+      |> render_submit(%{form: %{luck: 2, experience: 7}})
+
+      updated = Campaigns.get_crew_member!(crew_member.id, authorize?: false)
+      assert updated.luck == 2
+      assert updated.experience == 7
+    end
+
     test "can mark crew member as KIA via edit form", %{
       conn: conn,
       campaign: campaign,
@@ -122,7 +150,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     } do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       view
       |> element(
@@ -146,7 +174,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     } do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       view
       |> element(
@@ -170,7 +198,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     } do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       view
       |> element(
@@ -238,13 +266,13 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
       # Click crew tab
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle KIA filter on to make KIA crew members visible
       view |> element("[phx-click='toggle_crew_filter'][phx-value-crew='kia']") |> render_click()
 
       # Assert KIA badge is present on the crew member card
-      assert view |> has_element?(".badge", "KIA")
+      assert view |> has_element?("[role=status]", "KIA")
     end
 
     # T030: Test Sick Bay crew member shows Sick Bay badge on card
@@ -268,10 +296,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
       # Click crew tab
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Assert Sick Bay badge is present on the crew member card
-      assert view |> has_element?(".badge", "Sick Bay")
+      assert view |> has_element?("[role=status]", "Sick Bay")
     end
 
     # T031: Test crew member with no status shows no status badges
@@ -283,11 +311,11 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
       # Click crew tab
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Assert no KIA or Sick Bay badges are present
-      refute view |> has_element?(".badge", "KIA")
-      refute view |> has_element?(".badge", "Sick Bay")
+      refute view |> has_element?("[role=status]", "KIA")
+      refute view |> has_element?("[role=status]", "Sick Bay")
     end
 
     # T032: Test crew member with both statuses shows both badges
@@ -311,15 +339,15 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
       # Click crew tab
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle KIA filter on to make crew member visible
       # (they have both statuses, so they're visible if either filter is on)
       view |> element("[phx-click='toggle_crew_filter'][phx-value-crew='kia']") |> render_click()
 
       # Assert both badges are present
-      assert view |> has_element?(".badge", "KIA")
-      assert view |> has_element?(".badge", "Sick Bay")
+      assert view |> has_element?("[role=status]", "KIA")
+      assert view |> has_element?("[role=status]", "Sick Bay")
     end
   end
 
@@ -401,7 +429,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     } do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       html = render(view)
 
@@ -413,11 +441,38 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       refute html =~ "Both Status Member"
     end
 
+    test "roster header summarises the crew and the filter chips show counts", %{
+      conn: conn,
+      campaign: campaign
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=crew")
+
+      assert has_element?(view, "h1", "Crew Roster")
+
+      assert render(view) =~
+               "4 Total Personnel • 1 Active Duty • 1 In Sick Bay • 2 Memorialized"
+
+      assert has_element?(
+               view,
+               "button[phx-value-crew='kia'][aria-pressed=false]",
+               "KIA (2)"
+             )
+
+      assert has_element?(
+               view,
+               "button[phx-value-crew='sick-bay'][aria-pressed=true]",
+               "Sick Bay (1)"
+             )
+
+      view |> element("button[phx-value-crew='kia']") |> render_click()
+      assert has_element?(view, "button[phx-value-crew='kia'][aria-pressed=true]")
+    end
+
     # T044: Test toggling KIA filter on shows KIA crew members
     test "toggling KIA filter on shows KIA crew members", %{conn: conn, campaign: campaign} do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle KIA filter on
       view |> element("[phx-click='toggle_crew_filter'][phx-value-crew='kia']") |> render_click()
@@ -435,7 +490,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     test "toggling KIA filter off hides KIA crew members", %{conn: conn, campaign: campaign} do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle KIA filter on
       view |> element("[phx-click='toggle_crew_filter'][phx-value-crew='kia']") |> render_click()
@@ -460,7 +515,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     } do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle Sick Bay filter off
       view
@@ -484,7 +539,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     } do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle Sick Bay filter off first
       view
@@ -510,7 +565,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     test "both filters off shows only active crew members", %{conn: conn, campaign: campaign} do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle Sick Bay filter off
       view
@@ -530,7 +585,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     test "both filters on shows all crew members", %{conn: conn, campaign: campaign} do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       # Toggle KIA filter on
       view |> element("[phx-click='toggle_crew_filter'][phx-value-crew='kia']") |> render_click()
@@ -572,7 +627,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
 
     defp open_edit_modal(conn, campaign, crew_member) do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='crew']") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
 
       view
       |> element(
@@ -604,7 +659,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       updated = Campaigns.get_crew_member!(ctx.crew_member.id, authorize?: false)
       assert updated.species_id == ctx.bot.id
       assert updated.species_subtype_id == nil
-      assert html =~ ~r{Species:</span>\s*Bot\s*</p>}
+      assert html =~ "Bot"
+      # The card's identity line shows the species with no stale "(Swift)" subtype
+      assert has_element?(view, "#crew-member-#{ctx.crew_member.id} p", ~r/^\s*Bot(\s•|\s*$)/)
+      refute has_element?(view, "#crew-member-#{ctx.crew_member.id}", "Bot (")
     end
 
     test "saving a species that needs a subtype without one is rejected", ctx do
@@ -632,7 +690,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
 
     test "adding a world says it was added", %{conn: conn, campaign: campaign} do
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='worlds']") |> render_click()
+      view |> element("#campaign-nav a", "Worlds") |> render_click()
       view |> element("button[phx-click='open_world_modal']") |> render_click()
 
       html =
@@ -648,7 +706,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
         Campaigns.create_world(%{name: "Dustfall", campaign_id: campaign.id}, actor: user)
 
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
-      view |> element("[phx-click='toggle_tab'][phx-value-tab='worlds']") |> render_click()
+      view |> element("#campaign-nav a", "Worlds") |> render_click()
 
       view
       |> element("button[phx-click='open_edit_world_modal'][phx-value-world_id='#{world.id}']")
@@ -661,6 +719,156 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
 
       assert html =~ "World updated successfully"
       refute html =~ "World added successfully"
+    end
+
+    test "worlds tab shows a summary header and a sheet per world", %{
+      conn: conn,
+      user: user,
+      campaign: campaign
+    } do
+      {:ok, view, html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=worlds")
+
+      assert has_element?(view, "h1", "Worlds")
+      assert html =~ "No worlds logged yet"
+
+      {:ok, world} =
+        Campaigns.create_world(
+          %{name: "Dustfall", traits: "Arid, Busy Markets", campaign_id: campaign.id},
+          actor: user
+        )
+
+      {:ok, _patron} =
+        Campaigns.create_local_patron(%{name: "Fixer", world_id: world.id}, actor: user)
+
+      {:ok, view, html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=worlds")
+
+      assert html =~ "1 World Logged • 1 Patron • 0 Rivals"
+      assert has_element?(view, "#world-#{world.id} h2", "Dustfall")
+      assert has_element?(view, "#world-#{world.id} li", "Busy Markets")
+      assert has_element?(view, "#world-#{world.id}", "Fixer")
+    end
+  end
+
+  describe "overview" do
+    setup %{conn: conn} do
+      user = generate(user())
+      conn = log_in_user(conn, user)
+      {:ok, campaign} = Campaigns.create_campaign(%{name: "Kestrel Syndicate"}, actor: user)
+
+      {:ok, _leader} =
+        Campaigns.create_crew_member(
+          %{name: "Mira Vance", species_name: "Human", campaign_id: campaign.id},
+          actor: user
+        )
+
+      {:ok, _world} =
+        Campaigns.create_world(
+          %{name: "Dustfall", traits: "Arid", campaign_id: campaign.id},
+          actor: user
+        )
+
+      %{conn: conn, user: user, campaign: campaign}
+    end
+
+    test "lays out the summary, ship, stash, crew manifest and latest world", %{
+      conn: conn,
+      campaign: campaign
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
+
+      assert has_element?(view, "section.chamfer-tr h1", "Campaign Log")
+      assert has_element?(view, "input[type=number][name='form[turn_number]']")
+      assert has_element?(view, "input[type=number][name='form[story_points]']")
+      assert has_element?(view, "input[name='form[ship][name]']")
+      assert has_element?(view, "input[type=number][name='form[ship][hull]']")
+      assert has_element?(view, "input[type=number][name='form[stash][credits]']")
+      assert has_element?(view, "#crew-manifest", "Mira Vance")
+      assert has_element?(view, "#crew-manifest a[href$='?tab=crew']")
+      assert has_element?(view, "#latest-world", "Dustfall")
+      assert has_element?(view, "#latest-world a[href$='?tab=worlds']")
+    end
+
+    test "saving updates the campaign, ship and stash and refreshes the header", %{
+      conn: conn,
+      campaign: campaign
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
+
+      html =
+        view
+        |> element("form[phx-submit='save']")
+        |> render_submit(%{
+          form: %{
+            name: "Kestrel Collective",
+            turn_number: 7,
+            story_points: 4,
+            ship: %{name: "Rusty Sparrow", hull: 18},
+            stash: %{credits: 1450}
+          }
+        })
+
+      assert html =~ "Campaign updated successfully"
+
+      updated = Campaigns.get_campaign!(campaign.id, authorize?: false, load: [:ship, :stash])
+      assert updated.name == "Kestrel Collective"
+      assert updated.turn_number == 7
+      assert updated.story_points == 4
+      assert updated.ship.name == "Rusty Sparrow"
+      assert updated.ship.hull == 18
+      assert updated.stash.credits == 1450
+
+      assert page_title(view) =~ "Kestrel Collective"
+      assert has_element?(view, "header span", "Kestrel Collective")
+
+      view
+      |> element("form[phx-submit='save']")
+      |> render_submit(%{form: %{turn_number: 8, ship: %{hull: 17}}})
+
+      again = Campaigns.get_campaign!(campaign.id, authorize?: false, load: [:ship])
+      assert again.name == "Kestrel Collective"
+      assert again.turn_number == 8
+      assert again.ship.hull == 17
+      assert again.ship.name == "Rusty Sparrow"
+    end
+
+    test "generates a ship name", %{conn: conn, campaign: campaign} do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
+
+      view |> element("button[phx-click='generate_ship_name']") |> render_click()
+
+      [value] =
+        view
+        |> render()
+        |> Floki.parse_document!()
+        |> Floki.attribute("input[name='form[ship][name]']", "value")
+
+      assert value != ""
+    end
+  end
+
+  describe "campaign navigation" do
+    setup %{conn: conn} do
+      user = generate(user())
+      {:ok, campaign} = Campaigns.create_campaign(%{name: "Nav Campaign"}, actor: user)
+      %{conn: log_in_user(conn, user), campaign: campaign}
+    end
+
+    test "tabs are driven by the tab param", %{conn: conn, campaign: campaign} do
+      {:ok, view, html} = live(conn, ~p"/campaigns/#{campaign.id}")
+
+      assert html =~ "Nav Campaign"
+      assert has_element?(view, "#campaign-nav a[aria-current=page]", "Overview")
+
+      view |> element("#campaign-nav a", "Worlds") |> render_click()
+
+      assert_patch(view, ~p"/campaigns/#{campaign.id}?tab=worlds")
+      assert has_element?(view, "#campaign-nav a[aria-current=page]", "Worlds")
+
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=crew")
+      assert has_element?(view, "#campaign-nav a[aria-current=page]", "Crew Roster")
+
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=bogus")
+      assert has_element?(view, "#campaign-nav a[aria-current=page]", "Overview")
     end
   end
 end

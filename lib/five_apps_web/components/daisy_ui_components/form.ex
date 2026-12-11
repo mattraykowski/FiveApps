@@ -116,6 +116,7 @@ defmodule FiveAppsWeb.DaisyUIComponents.Form do
           value="true"
           checked={@checked}
           class={@class}
+          color={@color}
           {@rest}
         />
 

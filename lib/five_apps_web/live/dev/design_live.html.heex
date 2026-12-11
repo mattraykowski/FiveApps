@@ -1,0 +1,104 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+  <.page_header title="Design System">
+    <:subtitle>Frontier Terminal &amp; Record Sheet • see DESIGN.md</:subtitle>
+    <:actions><Layouts.theme_toggle /></:actions>
+  </.page_header>
+
+  <.panel title="Colour Roles" caption="Each role switches with the theme.">
+    <div :for={
+      {group, roles} <- [{"Accents", @accents}, {"Status", @status}, {"Surfaces", @surfaces}]
+    }>
+      <h3 class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant mb-2">
+        {group}
+      </h3>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+        <div :for={role <- roles} class="flex flex-col gap-1">
+          <div class="h-12 rounded border border-outline-variant" style={swatch_style(role)} />
+          <span class="font-body text-body-sm">{role_name(role)}</span>
+          <span class="font-mono text-mono-sm text-on-surface-variant">{role}</span>
+        </div>
+      </div>
+    </div>
+  </.panel>
+
+  <.panel title="Type Scale">
+    <div class="flex flex-col divide-y divide-outline-variant">
+      <div :for={{token, classes, sample} <- @type_scale} class="flex items-baseline gap-4 py-2">
+        <span class="w-28 shrink-0 font-mono text-mono-sm text-on-surface-variant">{token}</span>
+        <span class={classes}>{sample}</span>
+      </div>
+    </div>
+  </.panel>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <.panel
+      title="Mira Vance"
+      caption="Baseline Human • Bounty Hunter"
+      chamfer
+      class="lg:col-span-7"
+    >
+      <:actions>
+        <.status_badge status={:leader} />
+        <.status_badge status={:sick_bay} label="Sick Bay • 2 Turns" />
+      </:actions>
+      <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+        <.stat_box label="React" value={2} />
+        <.stat_box label="Speed" value={~s(5")} />
+        <.stat_box label="Combat" value="+1" tone="primary" />
+        <.stat_box label="Tough" value={4} />
+        <.stat_box label="Savvy" value="+1" />
+        <.stat_box label="Luck" value={2} tone="secondary" />
+        <.stat_box label="XP" value={12} tone="muted" />
+      </div>
+      <.form for={@form} class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <.stat_box label="Reactions" field={@form[:reactions]} min="0" />
+        <.stat_box label="Campaign Turn" value="07" size="md" />
+      </.form>
+    </.panel>
+
+    <.panel title="Badges & Filters" class="lg:col-span-5">
+      <div class="flex flex-wrap gap-2">
+        <.status_badge
+          :for={
+            status <-
+              ~w(leader sick_bay kia ready creating active abandoned no_license license_required permit_held invaded)a
+          }
+          status={status}
+        />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <.filter_chip
+          :for={{key, label, count, tone} <- @filters}
+          label={label}
+          count={count}
+          tone={tone}
+          active={@filter == key}
+          phx-click="filter"
+          phx-value-by={key}
+        />
+      </div>
+    </.panel>
+  </div>
+
+  <.panel title="Buttons & Inputs" caption="DaisyUI components styled by the theme.">
+    <div class="flex flex-wrap gap-3">
+      <.button color="primary">Add Crew Member</.button>
+      <.button color="secondary" outline>View Roster</.button>
+      <.button color="error">Mark KIA</.button>
+      <.button disabled>Disabled</.button>
+      <.button size="sm" outline>
+        <.icon name="hero-plus" class="size-4" /> Add Patron
+      </.button>
+    </div>
+    <.form for={@form} class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <.form_input field={@form[:name]} label="Member Name" />
+      <.form_input
+        field={@form[:species]}
+        type="select"
+        label="Species"
+        options={["Baseline Human", "Bot", "Primary Alien"]}
+      />
+      <.form_input field={@form[:notes]} label="Notes" placeholder="None logged" />
+    </.form>
+  </.panel>
+</div>

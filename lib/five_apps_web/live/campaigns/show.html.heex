@@ -1,531 +1,215 @@
 <Layouts.app {assigns}>
-  <.header>
-    <h1 class="text-lg font-bold">Campaign: <em>{@campaign.name}</em></h1>
-    <:actions></:actions>
-  </.header>
-
-  <.tabs class="tabs-border mt-4 mb-4" size="lg">
-    <.tab
-      type="link"
-      title="Campaign Details"
-      active={@active_tab == "general"}
-      phx-click="toggle_tab"
-      phx-value-tab="general"
-    />
-    <.tab
-      type="link"
-      title="Crew Members"
-      active={@active_tab == "crew"}
-      phx-click="toggle_tab"
-      phx-value-tab="crew"
-    />
-    <.tab
-      type="link"
-      title="Worlds"
-      active={@active_tab == "worlds"}
-      phx-click="toggle_tab"
-      phx-value-tab="worlds"
-    />
-    <.tab
-      type="link"
-      title="Turns"
-      active={@active_tab == "turns"}
-      phx-click="toggle_tab"
-      phx-value-tab="turns"
-    />
-  </.tabs>
+  <:nav patch={~p"/campaigns/#{@campaign.id}"} active={@active_tab == "general"}>Overview</:nav>
+  <:nav patch={~p"/campaigns/#{@campaign.id}?tab=crew"} active={@active_tab == "crew"}>
+    Crew Roster
+  </:nav>
+  <:nav patch={~p"/campaigns/#{@campaign.id}?tab=worlds"} active={@active_tab == "worlds"}>
+    Worlds
+  </:nav>
+  <:nav patch={~p"/campaigns/#{@campaign.id}?tab=turns"} active={@active_tab == "turns"}>
+    Turns
+  </:nav>
 
   <%= if @active_tab == "general" do %>
-    <.simple_form for={@form} phx-change="validate" phx-submit="save">
-      <.button color="primary" type="submit" phx-disable-with="Saving...">
-        Update Campaign
-      </.button>
+    <.simple_form for={@form} phx-change="validate" phx-submit="save" class="flex flex-col gap-6">
+      <%!-- Campaign summary: the page's hero panel --%>
+      <section class="bg-surface-container-low border border-outline-variant rounded-md p-5 chamfer-tr flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant pb-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="font-headline text-headline-lg uppercase tracking-wide text-on-surface">
+              Campaign Log
+            </h1>
+            <.status_badge status={@campaign.status} />
+            <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+              {@campaign.difficulty}
+            </span>
+          </div>
+          <.button color="primary" type="submit" phx-disable-with="Saving..." class="mr-3">
+            <.icon name="hero-check" class="size-[18px]" /> Save Campaign
+          </.button>
+        </div>
 
-      <div class="grid grid-cols-3 gap-4">
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h2 class="text-lg font-bold">Details</h2>
-          <.input field={@form[:name]} type="text" label="Name" required />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4">
+          <.input field={@form[:name]} type="text" label="Campaign Name" required />
+          <.input
+            field={@form[:status]}
+            type="select"
+            label="Status"
+            options={[{"Creating", "creating"}, {"Active", "active"}, {"Abandoned", "abandoned"}]}
+          />
+          <.input
+            field={@form[:difficulty]}
+            type="select"
+            label="Difficulty"
+            options={[
+              {"Easy", "easy"},
+              {"Normal", "normal"},
+              {"Challenging", "challenging"},
+              {"Hardcore", "hardcore"},
+              {"Insanity", "insanity"}
+            ]}
+          />
+          <.input field={@form[:victory]} type="text" label="Victory Condition" />
+        </div>
 
-          <div>
-            <div class="grid grid-cols-2 gap-2">
-              <.input
-                field={@form[:status]}
-                type="select"
-                label="Status"
-                options={["creating", "active", "abandoned"]}
-              />
-              <.input
-                field={@form[:difficulty]}
-                type="select"
-                label="Difficulty"
-                options={["easy", "normal", "challenging", "hardcore", "insanity"]}
-              />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <.input field={@form[:turn_number]} type="number" label="Current Turn" />
-              <.input field={@form[:story_points]} type="number" label="Story Points" />
-            </div>
-            <.input field={@form[:victory]} type="text" label="Victory Condition" />
+        <% crew_counts = crew_counts(@campaign.crew_members) %>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <.stat_box label="Campaign Turn" field={@form[:turn_number]} tone="primary" min="0" />
+          <.stat_box label="Story Points" field={@form[:story_points]} tone="secondary" min="0" />
+          <.stat_box
+            label="Active Crew"
+            value={"#{crew_counts.active} / #{crew_counts.total}"}
+            size="lg"
+            class="p-3 gap-1"
+          />
+          <.stat_box
+            label="Worlds Logged"
+            value={length(@campaign.worlds)}
+            size="lg"
+            tone="muted"
+            class="p-3 gap-1"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-x-4">
+          <div class="lg:col-span-5">
+            <.input field={@form[:description]} type="textarea" label="Description" rows="3" />
+          </div>
+          <div class="lg:col-span-7">
+            <.input field={@form[:notes]} type="textarea" label="Commander's Notes" rows="3" />
           </div>
         </div>
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h2 class="text-lg font-bold">Stash</h2>
-          <.inputs_for :let={stash_form} field={@form[:stash]}>
-            <div class="grid grid-cols-2 gap-2">
-              <.input field={stash_form[:notes]} type="textarea" label="Stash Notes" class="h-48" />
-              <div class="flex flex-col">
-                <.input field={stash_form[:credits]} type="number" label="Credits" />
-                <.input field={stash_form[:patrons]} type="number" label="Patrons" />
-                <.input field={stash_form[:rivals]} type="number" label="Rivals" />
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 flex flex-col gap-6">
+          <.panel title="Crew Manifest" caption={crew_summary(crew_counts)} id="crew-manifest">
+            <:actions>
+              <.link
+                patch={~p"/campaigns/#{@campaign.id}?tab=crew"}
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-secondary text-secondary font-label text-label-sm uppercase tracking-wider hover:bg-secondary/10 transition-colors duration-state-change"
+              >
+                Full Roster <.icon name="hero-arrow-right" class="size-3.5" />
+              </.link>
+            </:actions>
+            <.crew_manifest crew_members={@campaign.crew_members} />
+          </.panel>
+
+          <.panel title="Stash" caption="Shared credits, contacts and gear.">
+            <.inputs_for :let={stash_form} field={@form[:stash]}>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <.stat_box
+                  label="Credits"
+                  field={stash_form[:credits]}
+                  min="0"
+                  class="col-span-2 sm:col-span-1"
+                />
+                <.stat_box label="Patrons" field={stash_form[:patrons]} tone="secondary" min="0" />
+                <.stat_box label="Rivals" field={stash_form[:rivals]} min="0" />
               </div>
-            </div>
-          </.inputs_for>
+              <.input field={stash_form[:notes]} type="textarea" label="Stash Notes" rows="4" />
+            </.inputs_for>
+          </.panel>
         </div>
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h2 class="text-lg font-bold">Ship</h2>
-          <div>
+
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <.panel title="Ship" caption="Vessel registration and condition.">
             <.inputs_for :let={ship_form} field={@form[:ship]}>
-              <div class="flex">
+              <div class="flex items-end gap-2">
                 <div class="flex-auto">
                   <.input field={ship_form[:name]} type="text" label="Ship Name" />
                 </div>
-                <.button
-                  color="secondary"
-                  type="button"
+                <.icon_button
+                  icon="hero-arrow-path"
+                  label="Generate random ship name"
                   phx-click="generate_ship_name"
-                  class="flex-none self-end ml-2 mb-1"
-                  aria-label="Generate Random Ship Name"
-                >
-                  <.icon name="hero-arrow-path-rounded-square" />
-                  <span class="sr-only">Generate Random Ship Name</span>
-                </.button>
+                  class="mb-1"
+                />
               </div>
-
-              <div class="grid grid-cols-3 gap-2">
-                <.input field={ship_form[:hull]} type="number" label="Hull" size="small " />
-                <.input field={ship_form[:debt]} type="number" label="Debt" />
-                <.input field={ship_form[:event]} type="number" label="Event" />
-
-                <.input field={ship_form[:clock]} type="number" label="Clock" />
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <.stat_box label="Hull" field={ship_form[:hull]} tone="secondary" min="0" />
+                <.stat_box label="Debt" field={ship_form[:debt]} min="0" />
+                <.stat_box label="Event" field={ship_form[:event]} min="0" />
+                <.stat_box label="Clock" field={ship_form[:clock]} tone="muted" min="0" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+                <.input field={ship_form[:traits]} type="text" label="Ship Traits" />
+                <.input field={ship_form[:upgrades]} type="text" label="Upgrades" />
                 <.input field={ship_form[:rumors]} type="text" label="Rumors" />
                 <.input field={ship_form[:story_tracks]} type="text" label="Story Tracks" />
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <.input field={ship_form[:traits]} type="text" label="Traits" />
-                <.input field={ship_form[:upgrades]} type="text" label="Upgrades" />
-              </div>
             </.inputs_for>
-          </div>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-4 w-auto mt-4">
-        <div class="bg-base-200 p-4 rounded-lg">
-          <.input field={@form[:description]} type="textarea" label="Description" />
-        </div>
-        <div class="bg-base-200 p-4 rounded-lg">
-          <.input field={@form[:notes]} type="textarea" label="Notes" />
+          </.panel>
+
+          <.world_brief
+            :if={@campaign.worlds != []}
+            id="latest-world"
+            world={List.last(@campaign.worlds)}
+            href={~p"/campaigns/#{@campaign.id}?tab=worlds"}
+          />
         </div>
       </div>
     </.simple_form>
   <% end %>
   <%= if @active_tab == "crew" do %>
-    <div>
-      <div class="flex mb-4 items-center">
-        <h1 class="flex-auto text-xl font-bold">Crew Members</h1>
-        <div class="flex gap-2 items-center">
-          <label class="label">
-            <.toggle
-              value="show-kia"
-              checked={@show_kia}
-              phx-click="toggle_crew_filter"
-              phx-value-crew="kia"
-            /> KIA
-          </label>
-          <label class="label">
-            <.toggle
-              value="show-sick-bay"
-              checked={@show_sick_bay}
-              phx-click="toggle_crew_filter"
-              phx-value-crew="sick-bay"
-            /> Sick Bay
-          </label>
-          <.button color="primary" phx-click="open_crew_modal">
-            <.icon name="hero-plus" class="w-5 h-5" /> Add Crew Member
-          </.button>
+    <% crew_counts = crew_counts(@campaign.crew_members) %>
+    <.page_header title="Crew Roster">
+      <:subtitle>{crew_summary(crew_counts)}</:subtitle>
+      <:actions>
+        <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+          Show
+        </span>
+        <.filter_chip
+          label="Sick Bay"
+          count={crew_counts.sick_bay}
+          tone="error"
+          active={@show_sick_bay}
+          phx-click="toggle_crew_filter"
+          phx-value-crew="sick-bay"
+        />
+        <.filter_chip
+          label="KIA"
+          count={crew_counts.kia}
+          tone="outline"
+          active={@show_kia}
+          phx-click="toggle_crew_filter"
+          phx-value-crew="kia"
+        />
+        <.button color="primary" phx-click="open_crew_modal">
+          <.icon name="hero-user-plus" class="size-[18px]" /> Add Crew Member
+        </.button>
+      </:actions>
+    </.page_header>
+
+    <% visible_crew = filter_crew_members(@campaign.crew_members, @show_kia, @show_sick_bay) %>
+    <%= cond do %>
+      <% @campaign.crew_members == [] -> %>
+        <.empty_state>
+          No crew members yet. Add your first crew member to get started!
+        </.empty_state>
+      <% visible_crew == [] -> %>
+        <.empty_state>No crew members match the current filters.</.empty_state>
+      <% true -> %>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <.crew_card :for={crew_member <- visible_crew} crew_member={crew_member} />
         </div>
-      </div>
-
-      <%= if Enum.empty?(@campaign.crew_members) do %>
-        <div class="alert alert-info">
-          <.icon name="hero-information-circle" class="w-6 h-6" />
-          <span>No crew members yet. Add your first crew member to get started!</span>
-        </div>
-      <% else %>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <%= for crew_member <- filter_crew_members(@campaign.crew_members, @show_kia, @show_sick_bay) do %>
-            <div class="bg-base-200 p-4 rounded-lg">
-              <div class="flex justify-between items-start mb-2">
-                <div class="flex gap-2 items-center">
-                  <h3 class="text-lg font-bold">{crew_member.name}</h3>
-                  <.badge color="primary">{crew_member.class || "No Class"}</.badge>
-                </div>
-                <div class="flex gap-2 items-center">
-                  <%= if crew_member.is_leader do %>
-                    <.badge color="success">Leader</.badge>
-                  <% end %>
-                  <%= if crew_member.is_kia do %>
-                    <.badge color="error">KIA</.badge>
-                  <% end %>
-                  <%= if crew_member.is_sick_bay do %>
-                    <.badge color="info">Sick Bay</.badge>
-                  <% end %>
-                  <.button
-                    color="info"
-                    size="sm"
-                    phx-click="open_edit_modal"
-                    phx-value-crew_member_id={crew_member.id}
-                    aria-label="Edit crew member"
-                  >
-                    <.icon name="hero-pencil" class="w-4 h-4" />
-                  </.button>
-                  <.button
-                    color="error"
-                    size="sm"
-                    phx-click="open_delete_modal"
-                    phx-value-crew_member_id={crew_member.id}
-                    aria-label="Delete crew member"
-                  >
-                    <.icon name="hero-trash" class="w-4 h-4" />
-                  </.button>
-                </div>
-              </div>
-
-              <p class="text-sm text-base-content/70 mb-2">
-                <span class="font-semibold">Species:</span> {format_species(crew_member)}
-              </p>
-
-              <div class="grid grid-cols-5 gap-2 my-3">
-                <div class="text-center">
-                  <div class="text-xs text-base-content/70">Reactions</div>
-                  <div class="font-bold">{crew_member.reactions}</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-xs text-base-content/70">Speed</div>
-                  <div class="font-bold">{crew_member.speed}</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-xs text-base-content/70">Combat</div>
-                  <div class="font-bold">{crew_member.combat}</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-xs text-base-content/70">Toughness</div>
-                  <div class="font-bold">{crew_member.toughness}</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-xs text-base-content/70">Savvy</div>
-                  <div class="font-bold">{crew_member.savvy}</div>
-                </div>
-              </div>
-
-              <%= if crew_member.background do %>
-                <p class="text-sm mb-1">
-                  <span class="font-semibold">Background:</span> {crew_member.background}
-                </p>
-              <% end %>
-
-              <%= if crew_member.motivation do %>
-                <p class="text-sm mb-1">
-                  <span class="font-semibold">Motivation:</span> {crew_member.motivation}
-                </p>
-              <% end %>
-
-              <%= if crew_member.gear do %>
-                <p class="text-sm mb-1">
-                  <span class="font-semibold">Gear:</span> {crew_member.gear}
-                </p>
-              <% end %>
-
-              <%= if crew_member.notes do %>
-                <div class="mt-2 pt-2 border-t border-base-300">
-                  <p class="text-sm text-base-content/70">{crew_member.notes}</p>
-                </div>
-              <% end %>
-
-              <%!-- Weapons Section --%>
-              <div class="mt-3 pt-3 border-t border-base-300">
-                <div class="flex justify-between items-center mb-2">
-                  <h4 class="text-sm font-semibold">Weapons</h4>
-                  <.button
-                    color="success"
-                    size="xs"
-                    phx-click="open_weapon_modal"
-                    phx-value-crew_member_id={crew_member.id}
-                    aria-label="Add weapon"
-                  >
-                    <.icon name="hero-plus" class="w-3 h-3" /> Add Weapon
-                  </.button>
-                </div>
-
-                <%= if Enum.empty?(crew_member.weapons) do %>
-                  <p class="text-xs text-base-content/50 italic">No weapons equipped</p>
-                <% else %>
-                  <div class="overflow-x-auto">
-                    <table class="table table-xs">
-                      <thead>
-                        <tr>
-                          <th>Name</th>
-                          <th>Range</th>
-                          <th>Shots</th>
-                          <th>Damage</th>
-                          <th>Traits</th>
-                          <th class="text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <%= for weapon <- crew_member.weapons do %>
-                          <tr>
-                            <td class="font-medium">{weapon.name}</td>
-                            <td>{weapon.range || "-"}</td>
-                            <td>{weapon.shot}</td>
-                            <td>{weapon.damage}</td>
-                            <td>{weapon.traits || "-"}</td>
-                            <td class="text-right">
-                              <div class="flex gap-1 justify-end">
-                                <.button
-                                  color="info"
-                                  size="xs"
-                                  phx-click="open_edit_weapon_modal"
-                                  phx-value-weapon_id={weapon.id}
-                                  phx-value-crew_member_id={crew_member.id}
-                                  aria-label="Edit weapon"
-                                >
-                                  <.icon name="hero-pencil" class="w-3 h-3" />
-                                </.button>
-                                <.button
-                                  color="error"
-                                  size="xs"
-                                  phx-click="delete_weapon"
-                                  phx-value-weapon_id={weapon.id}
-                                  phx-value-crew_member_id={crew_member.id}
-                                  data-confirm="Are you sure you want to delete this weapon?"
-                                  aria-label="Delete weapon"
-                                >
-                                  <.icon name="hero-trash" class="w-3 h-3" />
-                                </.button>
-                              </div>
-                            </td>
-                          </tr>
-                        <% end %>
-                      </tbody>
-                    </table>
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
+    <% end %>
   <% end %>
   <%= if @active_tab == "worlds" do %>
-    <div>
-      <div class="flex mb-4 items-center">
-        <h1 class="flex-auto text-xl font-bold">Worlds</h1>
+    <.page_header title="Worlds">
+      <:subtitle>{worlds_summary(@campaign.worlds)}</:subtitle>
+      <:actions>
         <.button color="primary" phx-click="open_world_modal">
-          <.icon name="hero-plus" class="w-5 h-5" /> Add World
+          <.icon name="hero-globe-alt" class="size-[18px]" /> Add World
         </.button>
-      </div>
+      </:actions>
+    </.page_header>
 
-      <%= if Enum.empty?(@campaign.worlds) do %>
-        <div class="alert alert-info">
-          <.icon name="hero-information-circle" class="w-6 h-6" />
-          <span>
-            No worlds logged yet. Add your first world to start tracking your encounters!
-          </span>
-        </div>
-      <% else %>
-        <div class="grid grid-cols-1 gap-4 mb-4">
-          <%= for world <- @campaign.worlds do %>
-            <div class="bg-base-200 p-4 rounded-lg">
-              <div class="flex justify-between items-start mb-2">
-                <div class="flex gap-2 items-center">
-                  <h3 class="text-lg font-bold">{world.name}</h3>
-                  <%= case world.license_requirement do %>
-                    <% :no -> %>
-                      <.badge color="neutral">No License</.badge>
-                    <% :yes -> %>
-                      <.badge color="warning">License Required</.badge>
-                    <% :yes_and_obtained -> %>
-                      <.badge color="success">License Obtained</.badge>
-                  <% end %>
-                </div>
-                <div class="flex gap-2 items-center">
-                  <.button
-                    color="info"
-                    size="sm"
-                    phx-click="open_edit_world_modal"
-                    phx-value-world_id={world.id}
-                    aria-label="Edit world"
-                  >
-                    <.icon name="hero-pencil" class="w-4 h-4" />
-                  </.button>
-                  <.button
-                    color="error"
-                    size="sm"
-                    phx-click="open_delete_world_modal"
-                    phx-value-world_id={world.id}
-                    aria-label="Delete world"
-                  >
-                    <.icon name="hero-trash" class="w-4 h-4" />
-                  </.button>
-                </div>
-              </div>
+    <.empty_state :if={@campaign.worlds == []}>
+      No worlds logged yet. Add your first world to start tracking your encounters!
+    </.empty_state>
 
-              <%= if world.traits do %>
-                <p class="text-sm text-base-content/70 mb-2">
-                  <span class="font-semibold">Traits:</span> {world.traits}
-                </p>
-              <% end %>
-
-              <%= if world.invading_force || world.war_progress do %>
-                <div class="bg-base-300/50 p-2 rounded mb-2">
-                  <p class="text-sm font-semibold text-warning mb-1">Invasion Status</p>
-                  <%= if world.invading_force do %>
-                    <p class="text-sm">
-                      <span class="font-semibold">Invading Force:</span> {world.invading_force}
-                    </p>
-                  <% end %>
-                  <%= if world.war_progress do %>
-                    <p class="text-sm">
-                      <span class="font-semibold">War Progress:</span> {world.war_progress}
-                    </p>
-                  <% end %>
-                </div>
-              <% end %>
-
-              <%= if world.notes do %>
-                <div class="mt-2 pt-2 border-t border-base-300">
-                  <p class="text-sm text-base-content/70">{world.notes}</p>
-                </div>
-              <% end %>
-
-              <%!-- Local Patrons and Rivals Side-by-Side --%>
-              <div class="mt-3 pt-3 border-t border-base-300 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <%!-- Local Patrons Section --%>
-                <div>
-                  <div class="flex justify-between items-center mb-2">
-                    <h4 class="text-sm font-semibold">Known Local Patrons</h4>
-                    <.button
-                      color="success"
-                      size="xs"
-                      phx-click="open_patron_modal"
-                      phx-value-world_id={world.id}
-                      aria-label="Add patron"
-                    >
-                      <.icon name="hero-plus" class="w-3 h-3" /> Add Patron
-                    </.button>
-                  </div>
-
-                  <%= if Enum.empty?(world.local_patrons) do %>
-                    <p class="text-xs text-base-content/50 italic">
-                      No known patrons on this world
-                    </p>
-                  <% else %>
-                    <div class="overflow-x-auto">
-                      <table class="table table-xs">
-                        <thead>
-                          <tr>
-                            <th>Name</th>
-                            <th>Benefit</th>
-                            <th class="text-right">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <%= for patron <- world.local_patrons do %>
-                            <tr>
-                              <td class="font-medium">{patron.name}</td>
-                              <td>{patron.benefit || "-"}</td>
-                              <td class="text-right">
-                                <.button
-                                  color="error"
-                                  size="xs"
-                                  phx-click="delete_patron"
-                                  phx-value-patron_id={patron.id}
-                                  phx-value-world_id={world.id}
-                                  data-confirm="Are you sure you want to remove this patron?"
-                                  aria-label="Delete patron"
-                                >
-                                  <.icon name="hero-trash" class="w-3 h-3" />
-                                </.button>
-                              </td>
-                            </tr>
-                          <% end %>
-                        </tbody>
-                      </table>
-                    </div>
-                  <% end %>
-                </div>
-
-                <%!-- Local Rivals Section --%>
-                <div>
-                  <div class="flex justify-between items-center mb-2">
-                    <h4 class="text-sm font-semibold">Known Local Rivals</h4>
-                    <.button
-                      color="warning"
-                      size="xs"
-                      phx-click="open_rival_modal"
-                      phx-value-world_id={world.id}
-                      aria-label="Add rival"
-                    >
-                      <.icon name="hero-plus" class="w-3 h-3" /> Add Rival
-                    </.button>
-                  </div>
-
-                  <%= if Enum.empty?(world.local_rivals) do %>
-                    <p class="text-xs text-base-content/50 italic">
-                      No known rivals on this world
-                    </p>
-                  <% else %>
-                    <div class="overflow-x-auto">
-                      <table class="table table-xs">
-                        <thead>
-                          <tr>
-                            <th>Rival Type</th>
-                            <th>Notes</th>
-                            <th class="text-right">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <%= for rival <- world.local_rivals do %>
-                            <tr>
-                              <td class="font-medium">{rival.rival_type}</td>
-                              <td>{rival.notes || "-"}</td>
-                              <td class="text-right">
-                                <.button
-                                  color="error"
-                                  size="xs"
-                                  phx-click="delete_rival"
-                                  phx-value-rival_id={rival.id}
-                                  phx-value-world_id={world.id}
-                                  data-confirm="Are you sure you want to remove this rival?"
-                                  aria-label="Delete rival"
-                                >
-                                  <.icon name="hero-trash" class="w-3 h-3" />
-                                </.button>
-                              </td>
-                            </tr>
-                          <% end %>
-                        </tbody>
-                      </table>
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
+    <.world_sheet :for={world <- @campaign.worlds} world={world} />
   <% end %>
   <%= if @active_tab == "turns" do %>
     <div>
@@ -533,75 +217,69 @@
     </div>
   <% end %>
 
-  <%!-- Add Crew Member Modal --%>
-  <.modal
+  <%!-- Add Crew Member --%>
+  <.dialog
     :if={@show_crew_modal}
     id="crew-member-modal"
-    show
+    title="Add Crew Member"
     on_cancel={JS.push("close_crew_modal")}
   >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Add Crew Member</h2>
-      <.simple_form
-        for={@crew_member_form}
-        phx-change="validate_crew_member"
-        phx-submit="save_crew_member"
-      >
-        <.input field={@crew_member_form[:name]} type="text" label="Name" required />
-        <.input
-          field={@crew_member_form[:species_id]}
-          type="select"
-          label="Species"
-          options={@species_options}
-          prompt="Select a species..."
-        />
-        <.input
-          :if={@show_subtype_dropdown}
-          field={@crew_member_form[:species_subtype_id]}
-          type="select"
-          label="Subtype"
-          options={@subtype_options}
-          prompt="Select a subtype..."
-          required
-        />
+    <.simple_form
+      for={@crew_member_form}
+      phx-change="validate_crew_member"
+      phx-submit="save_crew_member"
+    >
+      <.input field={@crew_member_form[:name]} type="text" label="Name" required />
+      <.input
+        field={@crew_member_form[:species_id]}
+        type="select"
+        label="Species"
+        options={@species_options}
+        prompt="Select a species..."
+      />
+      <.input
+        :if={@show_subtype_dropdown}
+        field={@crew_member_form[:species_subtype_id]}
+        type="select"
+        label="Subtype"
+        options={@subtype_options}
+        prompt="Select a subtype..."
+        required
+      />
 
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_crew_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Adding...">
-            Add Crew Member
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_crew_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Adding...">
+          Add Crew Member
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-  <%!-- Edit Crew Member Modal --%>
-  <.modal
-    :if={@show_edit_modal}
+  <%!-- Edit Crew Member --%>
+  <.dialog
+    :if={@show_edit_modal && @edit_crew_member_form}
     id="edit-crew-member-modal"
-    show
+    title="Edit Crew Member"
+    size="lg"
     on_cancel={JS.push("close_edit_modal")}
   >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Edit Crew Member</h2>
-      <%= if @edit_crew_member_form do %>
-        <.simple_form
-          for={@edit_crew_member_form}
-          phx-change="validate_edit_crew_member"
-          phx-submit="save_edit_crew_member"
-        >
-          <div class="grid grid-cols-2 gap-4">
-            <.input field={@edit_crew_member_form[:name]} type="text" label="Name" required />
-            <.input
-              field={@edit_crew_member_form[:species_id]}
-              type="select"
-              label="Species"
-              options={@species_options}
-              prompt="Select a species..."
-            />
-          </div>
+    <.simple_form
+      for={@edit_crew_member_form}
+      phx-change="validate_edit_crew_member"
+      phx-submit="save_edit_crew_member"
+    >
+      <.form_section title="Identity" class="mt-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <.input field={@edit_crew_member_form[:name]} type="text" label="Name" required />
+          <.input field={@edit_crew_member_form[:class]} type="text" label="Class" />
+          <.input
+            field={@edit_crew_member_form[:species_id]}
+            type="select"
+            label="Species"
+            options={@species_options}
+            prompt="Select a species..."
+          />
           <.input
             :if={@show_subtype_dropdown}
             field={@edit_crew_member_form[:species_subtype_id]}
@@ -611,179 +289,172 @@
             prompt="Select a subtype..."
             required
           />
+        </div>
+      </.form_section>
 
-          <div class="grid grid-cols-2 gap-4">
-            <.input field={@edit_crew_member_form[:class]} type="text" label="Class" />
-            <.input field={@edit_crew_member_form[:background]} type="text" label="Background" />
-          </div>
+      <.form_section title="Stats">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          <.stat_box label="Reactions" field={@edit_crew_member_form[:reactions]} min="0" />
+          <.stat_box label="Speed" field={@edit_crew_member_form[:speed]} min="0" />
+          <.stat_box
+            label="Combat"
+            field={@edit_crew_member_form[:combat]}
+            tone="primary"
+            min="0"
+          />
+          <.stat_box label="Toughness" field={@edit_crew_member_form[:toughness]} min="0" />
+          <.stat_box label="Savvy" field={@edit_crew_member_form[:savvy]} min="0" />
+          <.stat_box label="Luck" field={@edit_crew_member_form[:luck]} tone="secondary" min="0" />
+          <.stat_box label="XP" field={@edit_crew_member_form[:experience]} tone="muted" min="0" />
+        </div>
+      </.form_section>
 
+      <.form_section title="Background">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-4">
+          <.input field={@edit_crew_member_form[:background]} type="text" label="Background" />
           <.input field={@edit_crew_member_form[:motivation]} type="text" label="Motivation" />
           <.input field={@edit_crew_member_form[:gear]} type="text" label="Gear" />
-
-          <div class="divider">Stats</div>
-
-          <div class="grid grid-cols-5 gap-2">
-            <.input
-              field={@edit_crew_member_form[:reactions]}
-              type="number"
-              label="Reactions"
-              min="0"
-            />
-            <.input field={@edit_crew_member_form[:speed]} type="number" label="Speed" min="0" />
-            <.input field={@edit_crew_member_form[:combat]} type="number" label="Combat" min="0" />
-            <.input
-              field={@edit_crew_member_form[:toughness]}
-              type="number"
-              label="Toughness"
-              min="0"
-            />
-            <.input field={@edit_crew_member_form[:savvy]} type="number" label="Savvy" min="0" />
-          </div>
-
-          <.input field={@edit_crew_member_form[:notes]} type="textarea" label="Notes" rows="3" />
-
-          <div class="divider">Status</div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <.input
-              field={@edit_crew_member_form[:is_kia]}
-              type="checkbox"
-              label="KIA (Killed In Action)"
-            />
-            <.input field={@edit_crew_member_form[:is_sick_bay]} type="checkbox" label="Sick Bay" />
-            <.input
-              field={@edit_crew_member_form[:is_leader]}
-              type="checkbox"
-              label="Crew Leader"
-            />
-          </div>
-
-          <div class="flex gap-2 justify-end mt-4">
-            <.button type="button" color="neutral" phx-click="close_edit_modal">
-              Cancel
-            </.button>
-            <.button type="submit" color="primary" phx-disable-with="Saving...">
-              Save Changes
-            </.button>
-          </div>
-        </.simple_form>
-      <% end %>
-    </div>
-  </.modal>
-
-  <%!-- Delete Crew Member Confirmation Modal --%>
-  <.modal
-    :if={@show_delete_modal}
-    id="delete-crew-member-modal"
-    show
-    on_cancel={JS.push("close_delete_modal")}
-  >
-    <div class="p-6">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="bg-error/10 p-3 rounded-full">
-          <.icon name="hero-exclamation-triangle" class="w-6 h-6 text-error" />
         </div>
-        <h2 class="text-2xl font-bold">Delete Crew Member</h2>
-      </div>
+        <.input field={@edit_crew_member_form[:notes]} type="textarea" label="Notes" rows="3" />
+      </.form_section>
 
-      <%= if @crew_member_to_delete do %>
-        <p class="text-base-content/80 mb-6">
-          Are you sure you want to delete <span class="font-semibold"><%= @crew_member_to_delete.name %></span>? This action cannot be
-          undone.
-        </p>
-
-        <div class="flex gap-2 justify-end">
-          <.button type="button" color="neutral" phx-click="close_delete_modal">
-            Cancel
-          </.button>
-          <.button type="button" color="error" phx-click="confirm_delete_crew_member">
-            Delete Crew Member
-          </.button>
-        </div>
-      <% end %>
-    </div>
-  </.modal>
-
-  <%!-- Add/Edit Weapon Modal --%>
-  <.modal
-    :if={@show_weapon_modal}
-    id="weapon-modal"
-    show
-    on_cancel={JS.push("close_weapon_modal")}
-  >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">
-        {if @weapon_to_edit, do: "Edit Weapon", else: "Add Weapon"}
-      </h2>
-      <.simple_form for={@weapon_form} phx-change="validate_weapon" phx-submit="save_weapon">
-        <.input field={@weapon_form[:name]} type="text" label="Name" required />
-
-        <div class="grid grid-cols-2 gap-4">
-          <.input field={@weapon_form[:range]} type="text" label="Range" placeholder='e.g., 12"' />
+      <.form_section title="Status">
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
           <.input
-            field={@weapon_form[:traits]}
-            type="text"
-            label="Traits"
-            placeholder="e.g., Energy, Precise"
+            field={@edit_crew_member_form[:is_leader]}
+            type="checkbox"
+            label="Crew Leader"
+            color="primary"
+          />
+          <.input
+            field={@edit_crew_member_form[:is_sick_bay]}
+            type="checkbox"
+            label="Sick Bay"
+            color="error"
+          />
+          <.input
+            field={@edit_crew_member_form[:is_kia]}
+            type="checkbox"
+            label="KIA (Killed In Action)"
+            color="error"
           />
         </div>
+      </.form_section>
 
-        <div class="grid grid-cols-2 gap-4">
-          <.input field={@weapon_form[:shot]} type="number" label="Shots" min="0" />
-          <.input field={@weapon_form[:damage]} type="number" label="Damage" min="0" />
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_edit_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Saving...">
+          Save Member
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
+
+  <%!-- Delete Crew Member Confirmation --%>
+  <.dialog
+    :if={@show_delete_modal && @crew_member_to_delete}
+    id="delete-crew-member-modal"
+    title="Delete Crew Member"
+    tone="danger"
+    on_cancel={JS.push("close_delete_modal")}
+  >
+    <p class="font-body text-body-md text-on-surface">
+      Delete <span class="font-semibold">{@crew_member_to_delete.name}</span>
+      from the roster? This can't be undone. To keep them in the record, mark them KIA instead.
+    </p>
+    <.dialog_actions>
+      <.button type="button" outline phx-click="close_delete_modal">Cancel</.button>
+      <.button type="button" color="error" phx-click="confirm_delete_crew_member">
+        Delete Crew Member
+      </.button>
+    </.dialog_actions>
+  </.dialog>
+
+  <%!-- Add/Edit Weapon --%>
+  <.dialog
+    :if={@show_weapon_modal}
+    id="weapon-modal"
+    title={if @weapon_to_edit, do: "Edit Weapon", else: "Add Weapon"}
+    on_cancel={JS.push("close_weapon_modal")}
+  >
+    <.simple_form for={@weapon_form} phx-change="validate_weapon" phx-submit="save_weapon">
+      <.input field={@weapon_form[:name]} type="text" label="Name" required />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+        <.input
+          field={@weapon_form[:range]}
+          type="text"
+          label="Range"
+          placeholder='e.g., 12" or Brawl'
+        />
+        <.input
+          field={@weapon_form[:traits]}
+          type="text"
+          label="Traits"
+          placeholder="e.g., Energy, Precise"
+        />
+        <.input field={@weapon_form[:shot]} type="number" label="Shots" min="0" />
+        <.input field={@weapon_form[:damage]} type="number" label="Damage" min="0" />
+      </div>
+
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_weapon_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Saving...">
+          {if @weapon_to_edit, do: "Save Weapon", else: "Add Weapon"}
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
+
+  <%!-- Add/Edit World --%>
+  <.dialog
+    :if={@show_world_modal}
+    id="world-modal"
+    title={if @world_to_edit, do: "Edit World", else: "Add World"}
+    size="lg"
+    on_cancel={JS.push("close_world_modal")}
+  >
+    <.simple_form for={@world_form} phx-change="validate_world" phx-submit="save_world">
+      <.form_section title="World" class="mt-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <.input field={@world_form[:name]} type="text" label="Name" required />
+          <.input
+            field={@world_form[:license_requirement]}
+            type="select"
+            label="License"
+            options={[
+              {"No license", "no"},
+              {"License required", "yes"},
+              {"License required and obtained", "yes_and_obtained"}
+            ]}
+          />
         </div>
-
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_weapon_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Saving...">
-            {if @weapon_to_edit, do: "Save Changes", else: "Add Weapon"}
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
-
-  <%!-- Add/Edit World Modal --%>
-  <.modal :if={@show_world_modal} id="world-modal" show on_cancel={JS.push("close_world_modal")}>
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">
-        {if @world_to_edit, do: "Edit World", else: "Add World"}
-      </h2>
-      <.simple_form for={@world_form} phx-change="validate_world" phx-submit="save_world">
-        <.input field={@world_form[:name]} type="text" label="Name" required />
         <.input
           field={@world_form[:traits]}
           type="text"
           label="Traits"
-          placeholder="e.g., Arid, Mining colony"
+          placeholder="e.g., Busy Markets, Dangerous (separate with commas)"
         />
+      </.form_section>
 
-        <.input
-          field={@world_form[:license_requirement]}
-          type="select"
-          label="License Required"
-          options={[{"No", "no"}, {"Yes", "yes"}, {"Yes and Obtained", "yes_and_obtained"}]}
-        />
+      <.form_section title="Invasion Status (Optional)">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <.input
+            field={@world_form[:invading_force]}
+            type="text"
+            label="Invading Force"
+            placeholder="e.g., Converted, Swarm"
+          />
+          <.input
+            field={@world_form[:war_progress]}
+            type="text"
+            label="War Progress"
+            placeholder="e.g., Stage 2 - Contested"
+          />
+        </div>
+      </.form_section>
 
-        <div class="divider">Invasion Status (Optional)</div>
-
-        <.input
-          field={@world_form[:invading_force]}
-          type="text"
-          label="Invading Force"
-          placeholder="e.g., Converted, Swarm"
-        />
-        <.input
-          field={@world_form[:war_progress]}
-          type="text"
-          label="War Progress"
-          placeholder="e.g., Stage 2 - Contested"
-        />
-
-        <div class="divider">Notes</div>
-
+      <.form_section title="Notes">
         <.input
           field={@world_form[:notes]}
           type="textarea"
@@ -791,122 +462,96 @@
           rows="4"
           placeholder="Add detailed notes about this world..."
         />
+      </.form_section>
 
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_world_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Saving...">
-            {if @world_to_edit, do: "Save Changes", else: "Add World"}
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_world_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Saving...">
+          {if @world_to_edit, do: "Save World", else: "Add World"}
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-  <%!-- Delete World Confirmation Modal --%>
-  <.modal
-    :if={@show_delete_world_modal}
+  <%!-- Delete World Confirmation --%>
+  <.dialog
+    :if={@show_delete_world_modal && @world_to_delete}
     id="delete-world-modal"
-    show
+    title="Delete World"
+    tone="danger"
     on_cancel={JS.push("close_delete_world_modal")}
   >
-    <div class="p-6">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="bg-error/10 p-3 rounded-full">
-          <.icon name="hero-exclamation-triangle" class="w-6 h-6 text-error" />
-        </div>
-        <h2 class="text-2xl font-bold">Delete World</h2>
-      </div>
+    <p class="font-body text-body-md text-on-surface">
+      Delete <span class="font-semibold">{@world_to_delete.name}</span>
+      from the log? Its patrons and rivals are deleted with it. This can't be undone.
+    </p>
+    <.dialog_actions>
+      <.button type="button" outline phx-click="close_delete_world_modal">Cancel</.button>
+      <.button type="button" color="error" phx-click="confirm_delete_world">
+        Delete World
+      </.button>
+    </.dialog_actions>
+  </.dialog>
 
-      <%= if @world_to_delete do %>
-        <p class="text-base-content/80 mb-6">
-          Are you sure you want to delete <span class="font-semibold"><%= @world_to_delete.name %></span>?
-          This will also delete all associated patrons and rivals. This action cannot be undone.
-        </p>
-
-        <div class="flex gap-2 justify-end">
-          <.button type="button" color="neutral" phx-click="close_delete_world_modal">
-            Cancel
-          </.button>
-          <.button type="button" color="error" phx-click="confirm_delete_world">
-            Delete World
-          </.button>
-        </div>
-      <% end %>
-    </div>
-  </.modal>
-
-  <%!-- Add Local Patron Modal --%>
-  <.modal
+  <%!-- Add Local Patron --%>
+  <.dialog
     :if={@show_patron_modal}
     id="patron-modal"
-    show
+    title="Add Local Patron"
     on_cancel={JS.push("close_patron_modal")}
   >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Add Local Patron</h2>
-      <%= if @world_for_patron do %>
-        <p class="text-base-content/70 mb-4">
-          Adding patron to: <span class="font-semibold">{@world_for_patron.name}</span>
-        </p>
-      <% end %>
-      <.simple_form for={@patron_form} phx-change="validate_patron" phx-submit="save_patron">
-        <.input field={@patron_form[:name]} type="text" label="Patron Name" required />
-        <.input
-          field={@patron_form[:benefit]}
-          type="textarea"
-          label="Benefit"
-          rows="3"
-          placeholder="What benefit does this patron provide?"
-        />
+    <p :if={@world_for_patron} class="font-body text-body-sm text-on-surface-variant mb-2">
+      On <span class="font-semibold text-on-surface">{@world_for_patron.name}</span>
+    </p>
+    <.simple_form for={@patron_form} phx-change="validate_patron" phx-submit="save_patron">
+      <.input field={@patron_form[:name]} type="text" label="Patron Name" required />
+      <.input
+        field={@patron_form[:benefit]}
+        type="textarea"
+        label="Benefit"
+        rows="3"
+        placeholder="What benefit does this patron provide?"
+      />
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_patron_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Adding...">
+          Add Patron
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_patron_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Adding...">
-            Add Patron
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
-
-  <%!-- Add Local Rival Modal --%>
-  <.modal :if={@show_rival_modal} id="rival-modal" show on_cancel={JS.push("close_rival_modal")}>
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Add Local Rival</h2>
-      <%= if @world_for_rival do %>
-        <p class="text-base-content/70 mb-4">
-          Adding rival to: <span class="font-semibold">{@world_for_rival.name}</span>
-        </p>
-      <% end %>
-      <.simple_form for={@rival_form} phx-change="validate_rival" phx-submit="save_rival">
-        <.input
-          field={@rival_form[:rival_type]}
-          type="text"
-          label="Rival Type"
-          required
-          placeholder="e.g., Criminal Gang, Corporation"
-        />
-        <.input
-          field={@rival_form[:notes]}
-          type="textarea"
-          label="Notes"
-          rows="3"
-          placeholder="Additional details about this rival..."
-        />
-
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_rival_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Adding...">
-            Add Rival
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
+  <%!-- Log Local Rival --%>
+  <.dialog
+    :if={@show_rival_modal}
+    id="rival-modal"
+    title="Log Local Rival"
+    on_cancel={JS.push("close_rival_modal")}
+  >
+    <p :if={@world_for_rival} class="font-body text-body-sm text-on-surface-variant mb-2">
+      On <span class="font-semibold text-on-surface">{@world_for_rival.name}</span>
+    </p>
+    <.simple_form for={@rival_form} phx-change="validate_rival" phx-submit="save_rival">
+      <.input
+        field={@rival_form[:rival_type]}
+        type="text"
+        label="Rival Type"
+        required
+        placeholder="e.g., Criminal Gang, Corporation"
+      />
+      <.input
+        field={@rival_form[:notes]}
+        type="textarea"
+        label="Notes"
+        rows="3"
+        placeholder="Additional details about this rival..."
+      />
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_rival_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Logging...">
+          Log Rival
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 </Layouts.app>

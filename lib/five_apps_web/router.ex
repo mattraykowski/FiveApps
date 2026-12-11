@@ -152,6 +152,7 @@ defmodule FiveAppsWeb.Router do
 
       live_dashboard "/dashboard", metrics: FiveAppsWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
+      live "/design", FiveAppsWeb.Dev.DesignLive
     end
   end
 
