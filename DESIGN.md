@@ -122,7 +122,7 @@ Three families, each with one job:
 
 ## 4. Component Stylings
 
-All corners are **taut and technical**: `2px` (`rounded-sm`), `4px` (`rounded`, the
+All corners are **taut and technical**: `2px` (`rounded-xs`; Stitch calls it `rounded-sm`), `4px` (`rounded`, the
 default for controls), `6px` (`rounded-md`, panels and cards) and `8px` (`rounded-lg`,
 rarely used). **Pill shapes (`rounded-full`) are reserved for status badges, count badges
 and toggle switches.**
@@ -309,11 +309,17 @@ with `data-theme`, and controlled by the existing `theme_toggle` in
 `dark:dark-*` classes. In this app, **every token is a single theme-aware name**.
 
 ### Themes
-- DaisyUI theme **`dark` = Starship Terminal**. This is the default, since the design is
-  dark-first. The OS preference still applies when the toggle is on "system".
-- DaisyUI theme **`light` = Printed Sheet**.
-- Keep the theme names `dark` and `light` so the existing toggle and the `<head>` script
-  in `root.html.heex` keep working.
+All tokens live in `assets/css/app.css`. Each colour role is defined **once** as
+`light-dark(<Printed Sheet>, <Starship Terminal>)` inside `@theme static`, and the active
+theme is picked by `color-scheme`:
+
+- `data-theme="dark"` = **Starship Terminal**
+- `data-theme="light"` = **Printed Sheet**
+- no `data-theme` ("system" on the toggle) follows the OS preference
+
+The existing `theme_toggle` in `layouts.ex` and the `<head>` script in
+`root.html.heex` set `data-theme`, so they need no changes. To change a colour, edit its
+single `light-dark()` line. There are no separate theme blocks to keep in sync.
 
 ### Token naming (theme-aware Tailwind colours)
 Every Material role from section 2 is available as a Tailwind colour **with the same
@@ -351,28 +357,55 @@ DaisyUI shape variables: `--radius-field: 4px`, `--radius-box: 6px`,
 the markup ports unchanged.
 
 ### Fonts
-Load **Rajdhani** (600, 700), **IBM Plex Sans** (400, 500, 600, 700) and **JetBrains
-Mono** (500). `font-body` is the `<body>` default.
+**Rajdhani** (600, 700), **IBM Plex Sans** (400, 500, 600, 700) and **JetBrains Mono**
+(500) load from Google Fonts in `root.html.heex`. The `<body>` defaults to `font-body` on
+`surface` with the terminal grid.
 
 ### Utilities
-- `.terminal-grid`: page canvas grid background (section 1).
-- `.chamfer-tr`: clipped top-right corner (section 4).
+- `terminal-grid`: page canvas grid background (section 1). Already on `<body>`.
+- `chamfer-tr`: clipped top-right corner (section 4).
+- `duration-state-change` / `duration-surface-enter` / `duration-surface-exit`, plus
+  matching `ease-*` utilities: the motion tokens from section 5.
+- Tailwind radius names: `rounded-xs` 2px, `rounded` 4px, `rounded-md` 6px, `rounded-lg`
+  8px. When porting Stitch markup, change `rounded-sm` to `rounded-xs`.
+- Never interpolate class names (`"text-#{token}"`), because Tailwind's scanner can't
+  see them. Write the full class in the source, or use `var(--color-*)` in a style.
 
-### Components
-Build the UI from reusable function components rather than repeating long class
-strings. Style the existing DaisyUI wrappers (`<.button>`, `<.input>`, `<.modal>`,
-`<.badge>`, `<.table>`, `<.tabs>`, `<.toggle>` in
-`lib/five_apps_web/components/daisy_ui_components/`) through the theme first. Add these
-app-level components for the record-sheet patterns:
+### DaisyUI components
+DaisyUI picks up the theme through variables mapped in `app.css` (the table above).
+`<.button>`, `<.form_input>` and the other wrappers in
+`lib/five_apps_web/components/daisy_ui_components/` render to spec without extra classes:
+- buttons use Rajdhani uppercase;
+- inputs, selects and textareas fill with `surface-container-lowest`;
+- fieldset labels use `label-sm` uppercase;
+- shadows and depth are off.
+
+| Use | Markup |
+|---|---|
+| Primary action | `<.button color="primary">` |
+| Secondary / navigation action | `<.button color="secondary" outline>` |
+| Destructive action | `<.button color="error">` |
+| Small panel action | `<.button size="sm" outline>` with a leading `<.icon>` |
+
+### Record-sheet components
+`FiveAppsWeb.Components.RecordSheet` (`lib/five_apps_web/components/record_sheet.ex`) is
+imported into every LiveView and component. It covers the patterns DaisyUI lacks:
 
 | Component | Purpose |
 |---|---|
-| `<.panel>` | Section container with header rule, title, caption and action slot; `chamfer` attr |
-| `<.stat_box>` | Label + tabular value; `size` (sm/md/lg), `tone` (default/primary/secondary/muted), `editable` variant |
-| `<.status_badge>` | LEADER, SICK BAY, KIA, READY, license and threat badges from section 7 |
-| `<.page_header>` | Title, summary line, right-side actions, bottom rule |
-| `<.filter_chip>` | Active/inactive chip with count |
-| `<.crew_card>` | Crew member card using the section 7 state treatments |
+| `<.panel>` | Section container with header rule, `title`, `caption` and `:actions` slot; `chamfer` attr |
+| `<.stat_box>` | Label + tabular value; `size` (sm/md/lg), `tone` (default/primary/secondary/muted); pass `field` for the editable variant |
+| `<.status_badge>` | Badges from section 7: `:leader`, `:sick_bay`, `:kia`, `:ready`, `:creating`, `:active`, `:abandoned`, `:no_license`, `:license_required`, `:permit_held`, `:invaded`; optional `label` override |
+| `<.page_header>` | Title, `:subtitle` summary line, `:actions`, bottom rule |
+| `<.filter_chip>` | Toggle chip with `count`, `active` (sets `aria-pressed`) and hover `tone` |
+
+Build domain components such as `<.crew_card>` on top of these when the views that need
+them are restyled.
+
+### Living style guide
+In dev, **`/dev/design`** renders every colour role, the type scale, the record-sheet
+components and the DaisyUI controls. Use its theme toggle to check both themes. Add any
+new shared component to it.
 
 ### Icons
 The app uses **Heroicons** (`hero-*` classes). Stitch screens use Material Symbols. Map

@@ -1,0 +1,317 @@
+defmodule FiveAppsWeb.Components.RecordSheet do
+  @moduledoc """
+  App-level components for the "Frontier Terminal & Record Sheet" design system.
+
+  These cover the record-sheet patterns that DaisyUI has no equivalent for:
+  panels, stat boxes, status badges, page headers and filter chips. Every class
+  here uses the theme-aware colour roles from `assets/css/app.css`, so the same
+  markup renders correctly in both the Starship Terminal (dark) and Printed
+  Sheet (light) themes. See `DESIGN.md` sections 4 and 7.
+  """
+
+  use Phoenix.Component
+
+  import FiveAppsWeb.DaisyUIComponents.Icon
+
+  alias Phoenix.HTML.Form
+
+  # ---------------------------------------------------------------------------
+  # Panel
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A section container: `surface-container-low` with a hairline border.
+
+  Pass `chamfer` for the clipped top-right corner. Use it on the main panel of a
+  view only. The header (title, caption, actions) renders only when a title is
+  given.
+
+  ## Examples
+
+      <.panel title="Local Patrons" caption="Active contacts on this world.">
+        <:actions><.button>Add Patron</.button></:actions>
+        ...
+      </.panel>
+  """
+  attr :title, :string, default: nil
+  attr :caption, :string, default: nil
+  attr :chamfer, :boolean, default: false
+  attr :class, :any, default: nil
+  attr :rest, :global
+  slot :actions
+  slot :inner_block, required: true
+
+  def panel(assigns) do
+    ~H"""
+    <section
+      class={[
+        "bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col gap-4",
+        @chamfer && "chamfer-tr",
+        @class
+      ]}
+      {@rest}
+    >
+      <header
+        :if={@title}
+        class="flex flex-wrap items-start justify-between gap-3 border-b border-outline-variant pb-3"
+      >
+        <div class="flex flex-col gap-0.5">
+          <h2 class="font-headline text-headline-md uppercase tracking-wide text-on-surface">
+            {@title}
+          </h2>
+          <p :if={@caption} class="font-body text-body-sm text-on-surface-variant">{@caption}</p>
+        </div>
+        <div :if={@actions != []} class="flex items-center gap-2">
+          {render_slot(@actions)}
+        </div>
+      </header>
+      {render_slot(@inner_block)}
+    </section>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # Stat box
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A boxed record-sheet stat: uppercase micro-label over a large tabular number.
+
+  * `size`: `"sm"` (cards), `"md"` (dashboards) or `"lg"` (editable sheets).
+  * `tone`: `"default"`, `"primary"` (notable bonus such as Combat),
+    `"secondary"` (Luck) or `"muted"` (derived totals such as XP; darker box).
+  * Pass `field` instead of `value` for the editable variant: the box becomes a
+    `<label>` wrapping a borderless number input bound to the form field.
+
+  ## Examples
+
+      <.stat_box label="React" value={@crew.reactions} />
+      <.stat_box label="Combat" value="+1" tone="primary" />
+      <.stat_box label="Reactions" field={@form[:reactions]} />
+  """
+  attr :label, :string, required: true
+  attr :value, :any, default: nil
+  attr :field, Phoenix.HTML.FormField, default: nil
+  attr :size, :string, default: nil, values: [nil, "sm", "md", "lg"]
+  attr :tone, :string, default: "default", values: ~w(default primary secondary muted)
+  attr :class, :any, default: nil
+  attr :rest, :global, include: ~w(min max step disabled readonly)
+
+  def stat_box(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
+    assigns =
+      assigns
+      |> assign(:size, assigns.size || "lg")
+      |> assign(:id, field.id)
+      |> assign(:name, field.name)
+      |> assign(:input_value, Form.normalize_value("number", field.value))
+
+    ~H"""
+    <label class={[
+      box_class(@tone),
+      "p-3 flex flex-col items-center gap-1 focus-within:border-primary",
+      @class
+    ]}>
+      <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+        {@label}
+      </span>
+      <input
+        type="number"
+        id={@id}
+        name={@name}
+        value={@input_value}
+        class={[
+          "w-16 text-center bg-transparent border-0 p-0 font-headline tabular-nums",
+          "focus:outline-none focus:ring-0",
+          value_size(@size),
+          value_tone(@tone)
+        ]}
+        {@rest}
+      />
+    </label>
+    """
+  end
+
+  def stat_box(assigns) do
+    assigns = assign(assigns, :size, assigns.size || "sm")
+
+    ~H"""
+    <div
+      class={[box_class(@tone), "p-2 flex flex-col items-center gap-0.5 text-center", @class]}
+      {@rest}
+    >
+      <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+        {@label}
+      </span>
+      <span class={["font-headline tabular-nums", value_size(@size), value_tone(@tone)]}>
+        {@value}
+      </span>
+    </div>
+    """
+  end
+
+  defp box_class("muted"), do: ["bg-surface-container", "border border-outline-variant rounded"]
+
+  defp box_class(_tone),
+    do: ["bg-surface-container-lowest", "border border-outline-variant rounded"]
+
+  defp value_size("sm"), do: "text-headline-sm"
+  defp value_size("md"), do: "text-headline-md"
+  defp value_size("lg"), do: "text-headline-lg"
+
+  defp value_tone("primary"), do: "text-primary"
+  defp value_tone("secondary"), do: "text-secondary"
+  defp value_tone(_tone), do: "text-on-surface"
+
+  # ---------------------------------------------------------------------------
+  # Status badge
+  # ---------------------------------------------------------------------------
+
+  @neutral "bg-surface-container-highest text-on-surface-variant border border-outline-variant"
+  @caution "bg-primary-container text-on-primary-container"
+  @danger "bg-error-container text-on-error-container"
+  @good "bg-success-container text-on-success-container"
+
+  @statuses %{
+    leader: {"Leader", @caution, "hero-star-solid"},
+    sick_bay: {"Sick Bay", @danger, "hero-heart-solid"},
+    kia: {"KIA", @neutral, nil},
+    ready: {"Ready", @good, nil},
+    creating: {"Creating", @caution, nil},
+    active: {"Active", @good, nil},
+    abandoned: {"Abandoned", @neutral, nil},
+    no_license: {"No License", @neutral, nil},
+    license_required: {"License Required", @caution, nil},
+    permit_held: {"Permit Held", @good, nil},
+    invaded: {"Invaded", @danger, nil}
+  }
+
+  @doc """
+  A pill-shaped status tag. The colour and icon come from the status, following
+  the domain state map in `DESIGN.md` section 7.
+
+  Statuses: #{@statuses |> Map.keys() |> Enum.sort() |> Enum.map_join(", ", &"`#{inspect(&1)}`")}.
+
+  ## Examples
+
+      <.status_badge status={:leader} />
+      <.status_badge status={:sick_bay} label="Sick Bay • 2 Turns" />
+  """
+  attr :status, :atom, required: true, values: Map.keys(@statuses)
+  attr :label, :string, default: nil, doc: "overrides the default label"
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  def status_badge(assigns) do
+    {default_label, colours, icon} = Map.fetch!(@statuses, assigns.status)
+
+    assigns =
+      assign(assigns,
+        text: assigns.label || default_label,
+        colours: colours,
+        icon_name: icon
+      )
+
+    ~H"""
+    <span
+      role="status"
+      class={[
+        "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full whitespace-nowrap",
+        "font-label text-label-sm uppercase tracking-wider",
+        @colours,
+        @class
+      ]}
+      {@rest}
+    >
+      <.icon :if={@icon_name} name={@icon_name} class="size-3.5" />
+      {@text}
+    </span>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # Page header
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  The page title block: a `headline-lg` uppercase title with an optional summary
+  line, right-aligned actions, and a hairline rule beneath.
+
+  ## Examples
+
+      <.page_header title="Crew Roster">
+        <:subtitle>6 Total Personnel • 5 Active Duty • 1 Memorialized</:subtitle>
+        <:actions><.button>Add Crew Member</.button></:actions>
+      </.page_header>
+  """
+  attr :title, :string, required: true
+  attr :class, :any, default: nil
+  slot :subtitle
+  slot :actions
+
+  def page_header(assigns) do
+    ~H"""
+    <div class={[
+      "flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-outline-variant",
+      @class
+    ]}>
+      <div class="flex flex-col gap-1 min-w-0">
+        <h1 class="font-headline text-headline-lg uppercase tracking-wide text-on-surface">
+          {@title}
+        </h1>
+        <p :if={@subtitle != []} class="font-body text-body-md text-on-surface-variant">
+          {render_slot(@subtitle)}
+        </p>
+      </div>
+      <div :if={@actions != []} class="flex flex-wrap items-center gap-2">
+        {render_slot(@actions)}
+      </div>
+    </div>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # Filter chip
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A toggleable view filter. The active chip is tinted `primary`. Inactive chips
+  show their `tone` colour on hover. Passing `count` appends it to the label.
+
+  ## Examples
+
+      <.filter_chip label="Sick Bay" count={1} tone="error" active={@filter == :sick_bay}
+        phx-click="filter" phx-value-by="sick_bay" />
+  """
+  attr :label, :string, required: true
+  attr :count, :integer, default: nil
+  attr :active, :boolean, default: false
+  attr :tone, :string, default: "primary", values: ~w(primary error outline)
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  def filter_chip(assigns) do
+    ~H"""
+    <button
+      type="button"
+      aria-pressed={to_string(@active)}
+      class={[
+        "px-3 py-1.5 rounded border font-label text-label-sm uppercase tracking-wider",
+        "transition-colors duration-state-change ease-state-change",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary",
+        if(@active,
+          do: "border-primary bg-primary/15 text-primary",
+          else: ["border-outline-variant text-on-surface-variant", chip_hover(@tone)]
+        ),
+        @class
+      ]}
+      {@rest}
+    >
+      {@label}{if @count, do: " (#{@count})"}
+    </button>
+    """
+  end
+
+  defp chip_hover("primary"), do: "hover:border-primary hover:text-on-surface"
+  defp chip_hover("error"), do: "hover:border-error hover:text-on-surface"
+  defp chip_hover("outline"), do: "hover:border-outline hover:text-on-surface"
+end

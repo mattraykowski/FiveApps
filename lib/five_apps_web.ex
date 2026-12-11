@@ -90,6 +90,9 @@ defmodule FiveAppsWeb do
       # Import DaisyUI components into your project
       use FiveAppsWeb.DaisyUIComponents
 
+      # Record-sheet components from the design system (DESIGN.md)
+      import FiveAppsWeb.Components.RecordSheet
+
       # Common modules used in templates
       alias FiveAppsWeb.Layouts
       alias Phoenix.LiveView.JS
