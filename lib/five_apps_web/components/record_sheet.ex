@@ -81,7 +81,8 @@ defmodule FiveAppsWeb.Components.RecordSheet do
 
   * `size`: `"sm"` (cards), `"md"` (dashboards) or `"lg"` (editable sheets).
   * `tone`: `"default"`, `"primary"` (notable bonus such as Combat),
-    `"secondary"` (Luck) or `"muted"` (derived totals such as XP; darker box).
+    `"secondary"` (Luck), `"error"` (danger such as a Hardcore difficulty) or
+    `"muted"` (derived totals such as XP; darker box).
   * Pass `field` instead of `value` for the editable variant: the box becomes a
     `<label>` wrapping a borderless number input bound to the form field.
 
@@ -95,7 +96,7 @@ defmodule FiveAppsWeb.Components.RecordSheet do
   attr :value, :any, default: nil
   attr :field, Phoenix.HTML.FormField, default: nil
   attr :size, :string, default: nil, values: [nil, "sm", "md", "lg"]
-  attr :tone, :string, default: "default", values: ~w(default primary secondary muted)
+  attr :tone, :string, default: "default", values: ~w(default primary secondary muted error)
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(min max step disabled readonly)
 
@@ -162,6 +163,7 @@ defmodule FiveAppsWeb.Components.RecordSheet do
 
   defp value_tone("primary"), do: "text-primary"
   defp value_tone("secondary"), do: "text-secondary"
+  defp value_tone("error"), do: "text-error"
   defp value_tone(_tone), do: "text-on-surface"
 
   # ---------------------------------------------------------------------------

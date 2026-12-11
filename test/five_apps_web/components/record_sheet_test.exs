@@ -53,7 +53,10 @@ defmodule FiveAppsWeb.Components.RecordSheetTest do
         rendered_to_string(~H"""
         <.stat_box label="Combat" value="+1" size="lg" tone="primary" />
         <.stat_box label="XP" value={12} tone="muted" />
+        <.stat_box label="Difficulty" value="Hardcore" tone="error" />
         """)
+
+      assert html =~ "text-error"
 
       assert html =~ "text-headline-lg"
       assert html =~ "text-primary"

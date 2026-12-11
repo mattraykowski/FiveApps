@@ -395,7 +395,7 @@ imported into every LiveView and component. It covers the patterns DaisyUI lacks
 | Component | Purpose |
 |---|---|
 | `<.panel>` | Section container with header rule, `title`, `caption` and `:actions` slot; `chamfer` attr |
-| `<.stat_box>` | Label + tabular value; `size` (sm/md/lg), `tone` (default/primary/secondary/muted); pass `field` for the editable variant |
+| `<.stat_box>` | Label + tabular value; `size` (sm/md/lg), `tone` (default/primary/secondary/error/muted); pass `field` for the editable variant |
 | `<.status_badge>` | Badges from section 7: `:leader`, `:sick_bay`, `:kia`, `:ready`, `:creating`, `:active`, `:abandoned`, `:no_license`, `:license_required`, `:permit_held`, `:invaded`; optional `label` override |
 | `<.page_header>` | Title, `:subtitle` summary line, `:actions`, bottom rule |
 | `<.filter_chip>` | Toggle chip with `count`, `active` (sets `aria-pressed`) and hover `tone` |
@@ -423,6 +423,7 @@ Domain components are built on top of these, one module per area:
 
 | Module | Components / helpers |
 |---|---|
+| `FiveAppsWeb.Components.Campaigns` (`components/campaigns.ex`) | `<.campaign_card>`: chamfered log card with status, turn / story points / difficulty (Hardcore and Insanity in error), victory condition, crew size and latest world; abandoned campaigns are dimmed and open as an archive; `difficulty_label/1` |
 | `FiveAppsWeb.Components.Worlds` (`components/worlds.ex`) | `<.world_sheet>`: license and invasion badges, trait boxes, notes, error-bordered invasion block, patron and rival entries; `<.world_brief>`: compact preview (badges, trait chips, contact names, link to the World Sheet) for dashboards; `trait_list/1` (splits the free-text traits on commas and newlines), `license_status/1`, `worlds_summary/1` |
 | `FiveAppsWeb.Components.Crew` (`components/crew.ex`) | `<.crew_card>` (section 7 treatments, stat grid, details, weapons), `<.weapons_table>`, `<.crew_manifest>` (compact roster rows with badges and a `CS +1 • T4` brief, for dashboards); `species_label/1`, `modifier/1` (`+1`), `range_label/1` (`24"`), `crew_counts/1`, `crew_summary/1` |
 

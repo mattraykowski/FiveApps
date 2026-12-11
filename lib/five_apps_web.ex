@@ -94,6 +94,7 @@ defmodule FiveAppsWeb do
       import FiveAppsWeb.Components.RecordSheet
       import FiveAppsWeb.Components.Crew
       import FiveAppsWeb.Components.Worlds
+      import FiveAppsWeb.Components.Campaigns
 
       # Common modules used in templates
       alias FiveAppsWeb.Layouts

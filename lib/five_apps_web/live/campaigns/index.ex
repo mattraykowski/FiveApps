@@ -10,19 +10,35 @@ defmodule FiveAppsWeb.Campaigns.Index do
   alias FiveApps.Campaigns
 
   def mount(_params, _session, socket) do
-    campaigns = Campaigns.list_campaigns!(actor: socket.assigns.current_user)
-
-    form =
-      Campaigns.form_to_create_campaign(actor: socket.assigns.current_user)
-      |> AshPhoenix.Form.ensure_can_submit!()
-
     socket =
       socket
-      |> assign(campaigns: campaigns)
+      |> assign(campaigns: list_campaigns(socket.assigns.current_user))
       |> assign(page_title: "Campaigns")
-      |> assign(form: to_form(form))
+      |> assign(show_create_modal: false, campaign_to_delete: nil)
+      |> assign(form: new_campaign_form(socket.assigns.current_user))
 
     {:ok, socket}
+  end
+
+  def handle_event("open_create_modal", _params, socket) do
+    {:noreply,
+     assign(socket,
+       show_create_modal: true,
+       form: new_campaign_form(socket.assigns.current_user)
+     )}
+  end
+
+  def handle_event("close_create_modal", _params, socket) do
+    {:noreply, assign(socket, show_create_modal: false)}
+  end
+
+  def handle_event("open_delete_campaign_modal", %{"id" => id}, socket) do
+    campaign = Enum.find(socket.assigns.campaigns, &(&1.id == id))
+    {:noreply, assign(socket, campaign_to_delete: campaign)}
+  end
+
+  def handle_event("close_delete_campaign_modal", _params, socket) do
+    {:noreply, assign(socket, campaign_to_delete: nil)}
   end
 
   def handle_event("validate", %{"form" => form_data}, socket) do
@@ -48,12 +64,35 @@ defmodule FiveAppsWeb.Campaigns.Index do
     end
   end
 
-  def handle_event("delete", %{"id" => id}, socket) do
-    Campaigns.delete_campaign!(id, actor: socket.assigns.current_user)
+  def handle_event("confirm_delete_campaign", _params, socket) do
+    case socket.assigns.campaign_to_delete do
+      nil ->
+        {:noreply, socket}
 
-    {:noreply,
-     socket
-     |> put_flash(:info, "Campaign deleted successfully")
-     |> assign(campaigns: Campaigns.list_campaigns!(actor: socket.assigns.current_user))}
+      campaign ->
+        Campaigns.delete_campaign!(campaign, actor: socket.assigns.current_user)
+
+        {:noreply,
+         socket
+         |> assign(
+           campaigns: list_campaigns(socket.assigns.current_user),
+           campaign_to_delete: nil
+         )
+         |> put_flash(:info, "Campaign deleted successfully")}
+    end
+  end
+
+  defp list_campaigns(actor) do
+    Campaigns.list_campaigns!(
+      actor: actor,
+      query: [sort: [updated_at: :desc, name: :asc]],
+      load: [:crew_members, :worlds]
+    )
+  end
+
+  defp new_campaign_form(actor) do
+    Campaigns.form_to_create_campaign(actor: actor)
+    |> AshPhoenix.Form.ensure_can_submit!()
+    |> to_form()
   end
 end
