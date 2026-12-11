@@ -441,6 +441,27 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       refute html =~ "Both Status Member"
     end
 
+    # T049: filter state persists when navigating between tabs
+    test "filter choices are kept when switching to another tab and back", %{
+      conn: conn,
+      campaign: campaign
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=crew")
+
+      view |> element("button[phx-value-crew='kia']") |> render_click()
+      view |> element("button[phx-value-crew='sick-bay']") |> render_click()
+
+      view |> element("#campaign-nav a", "Worlds") |> render_click()
+      view |> element("#campaign-nav a", "Crew Roster") |> render_click()
+
+      assert has_element?(view, "button[phx-value-crew='kia'][aria-pressed=true]")
+      assert has_element?(view, "button[phx-value-crew='sick-bay'][aria-pressed=false]")
+
+      html = render(view)
+      assert html =~ "KIA Member"
+      refute html =~ "Sick Bay Member"
+    end
+
     test "roster header summarises the crew and the filter chips show counts", %{
       conn: conn,
       campaign: campaign
