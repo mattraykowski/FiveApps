@@ -1,3 +1,136 @@
 <Layouts.app {assigns}>
-  asdf
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start py-2 md:py-6">
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      <span class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant">
+        <span class="size-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+          Unofficial Fan Companion
+        </span>
+      </span>
+
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg uppercase tracking-tight text-on-surface text-balance">
+        Your Crew's Campaign Log, Built for the Gaming Table.
+      </h1>
+
+      <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty">
+        Swap dog-eared paper sheets and cluttered spreadsheets for one campaign log.
+        Five Apps tracks your solo and co-op tabletop campaigns: crew stats, sick bay,
+        weapon loadouts, ship debt, and the patrons and rivals on every world. It's
+        built for quick glances between dice rolls.
+      </p>
+
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <.stat_box label="Record Format" value="Boxed Stats" size="sm" tone="primary" class="p-3" />
+        <.stat_box
+          label="Display Modes"
+          value="Dark & Print"
+          size="sm"
+          tone="secondary"
+          class="p-3"
+        />
+        <.stat_box label="Devices" value="Phone / Desk" size="sm" class="p-3" />
+      </div>
+    </div>
+
+    <aside
+      id="access-panel"
+      class="lg:col-span-5 bg-surface-container-low border border-outline-variant rounded-md p-6 chamfer-tr flex flex-col gap-5"
+    >
+      <header class="flex items-start justify-between gap-3 border-b border-outline-variant pb-4">
+        <div>
+          <h2 class="font-headline text-headline-md uppercase tracking-wide text-on-surface">
+            Campaign Access
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Your campaigns follow you across laptop, tablet and phone.
+          </p>
+        </div>
+        <.icon name="hero-command-line" class="size-6 text-primary shrink-0" />
+      </header>
+
+      <div class="flex flex-col gap-3">
+        <.link
+          href="/sign-in"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:opacity-90 transition-opacity duration-state-change"
+        >
+          Sign In <.icon name="hero-arrow-right" class="size-4" />
+        </.link>
+        <.link
+          href="/register"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded border border-outline text-on-surface font-label text-label-lg uppercase tracking-wider hover:border-primary transition-colors duration-state-change"
+        >
+          Create Account
+        </.link>
+      </div>
+
+      <p class="font-body text-body-sm text-on-surface-variant">
+        Sign in with your password, or ask for a one-time sign-in link by email.
+      </p>
+    </aside>
+  </section>
+
+  <section id="game-systems" class="flex flex-col gap-5">
+    <.page_header title="Game Systems">
+      <:subtitle>
+        Each system gets record sheets shaped around its own rules.
+      </:subtitle>
+    </.page_header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+      <%= for system <- @game_systems do %>
+        <.link
+          :if={system.status == :available}
+          href="/register"
+          class="h-full flex flex-col justify-between gap-4 bg-surface-container-low border-2 border-primary rounded-md p-5 chamfer-tr hover:bg-surface-container transition-colors duration-state-change"
+        >
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm uppercase text-primary">{system.code}</span>
+              <.status_badge status={system.status} />
+            </div>
+            <h3 class="font-headline text-headline-sm uppercase tracking-wide text-on-surface">
+              {system.name}
+            </h3>
+            <p class="font-body text-body-md text-on-surface-variant">{system.description}</p>
+          </div>
+          <div class="pt-3 border-t border-outline-variant flex items-center justify-between text-primary">
+            <span class="font-label text-label-lg uppercase tracking-wider">
+              Start a Campaign
+            </span>
+            <.icon name="hero-arrow-right" class="size-5" />
+          </div>
+        </.link>
+
+        <article
+          :if={system.status != :available}
+          class="h-full flex flex-col justify-between gap-4 bg-surface-container-low/60 border border-outline-variant rounded-md p-5 opacity-80"
+        >
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+                {system.code}
+              </span>
+              <.status_badge status={system.status} />
+            </div>
+            <h3 class="font-headline text-headline-sm uppercase tracking-wide text-on-surface">
+              {system.name}
+            </h3>
+            <p class="font-body text-body-md text-on-surface-variant">{system.description}</p>
+          </div>
+          <div class="pt-3 border-t border-outline-variant">
+            <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+              Planned future release
+            </span>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </section>
+
+  <footer class="border-t border-outline-variant pt-5 mt-4">
+    <p class="font-body text-body-sm text-on-surface-variant">
+      Five Apps is an unofficial, fan-made campaign companion. It is not affiliated with
+      any game publisher.
+    </p>
+  </footer>
 </Layouts.app>

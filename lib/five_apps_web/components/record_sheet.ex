@@ -186,7 +186,9 @@ defmodule FiveAppsWeb.Components.RecordSheet do
     no_license: {"No License", @neutral, nil},
     license_required: {"License Required", @caution, nil},
     permit_held: {"Permit Held", @good, nil},
-    invaded: {"Invaded", @danger, nil}
+    invaded: {"Invaded", @danger, nil},
+    available: {"Available", @good, nil},
+    planned: {"Planned", @neutral, nil}
   }
 
   @doc """

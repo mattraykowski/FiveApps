@@ -396,7 +396,7 @@ imported into every LiveView and component. It covers the patterns DaisyUI lacks
 |---|---|
 | `<.panel>` | Section container with header rule, `title`, `caption` and `:actions` slot; `chamfer` attr |
 | `<.stat_box>` | Label + tabular value; `size` (sm/md/lg), `tone` (default/primary/secondary/error/muted); pass `field` for the editable variant |
-| `<.status_badge>` | Badges from section 7: `:leader`, `:sick_bay`, `:kia`, `:ready`, `:creating`, `:active`, `:abandoned`, `:no_license`, `:license_required`, `:permit_held`, `:invaded`; optional `label` override |
+| `<.status_badge>` | Badges from section 7: `:leader`, `:sick_bay`, `:kia`, `:ready`, `:creating`, `:active`, `:abandoned`, `:no_license`, `:license_required`, `:permit_held`, `:invaded`, `:available`, `:planned` (game systems); optional `label` override |
 | `<.page_header>` | Title, `:subtitle` summary line, `:actions`, bottom rule |
 | `<.filter_chip>` | Toggle chip with `count`, `active` (sets `aria-pressed`) and hover `tone` |
 | `<.icon_button>` | Square bordered icon button; `label` (required) is its accessible name and tooltip; `danger` hovers in error; `size="sm"` for table rows |

@@ -86,7 +86,10 @@ defmodule FiveAppsWeb.Components.RecordSheetTest do
         <.status_badge status={:sick_bay} />
         <.status_badge status={:kia} />
         <.status_badge status={:permit_held} />
+        <.status_badge status={:planned} />
         """)
+
+      assert html =~ "Planned"
 
       assert html =~ "Leader"
       assert html =~ "Sick Bay"
