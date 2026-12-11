@@ -19,6 +19,7 @@ defmodule FiveAppsWeb.Campaigns.Index do
     socket =
       socket
       |> assign(campaigns: campaigns)
+      |> assign(page_title: "Campaigns")
       |> assign(form: to_form(form))
 
     {:ok, socket}

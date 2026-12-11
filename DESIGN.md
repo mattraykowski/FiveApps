@@ -402,6 +402,26 @@ imported into every LiveView and component. It covers the patterns DaisyUI lacks
 Build domain components such as `<.crew_card>` on top of these when the views that need
 them are restyled.
 
+### App shell
+`<Layouts.app {assigns}>` (`lib/five_apps_web/components/layouts.ex`) renders the command
+bar from section 5:
+- the logo and wordmark;
+- the campaign name, when a `campaign` assign is present;
+- the theme toggle, the Campaigns link and the account menu (or Sign In / Sign Up);
+- the `max-w-7xl` page container.
+
+Campaign pages pass `:nav` slot items, which render as the desktop campaign nav and the
+mobile sub-nav. Mark the current one `active`. Nav items are links (`patch` or
+`navigate`), so every section has its own URL. Campaign tabs use `?tab=`:
+
+    <:nav patch={~p"/campaigns/#{@campaign.id}?tab=crew"} active={@active_tab == "crew"}>
+      Crew Roster
+    </:nav>
+
+Pages don't add their own outer container or top margin: the shell's `<main>` already
+provides the padding and `gap-6` section rhythm. Set `page_title` on each LiveView; the
+browser tab shows "<page_title> · Five Apps".
+
 ### Living style guide
 In dev, **`/dev/design`** renders every colour role, the type scale, the record-sheet
 components and the DaisyUI controls. Use its theme toggle to check both themes. Add any

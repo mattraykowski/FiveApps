@@ -67,6 +67,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
       |> assign(:crew_member_for_weapon, nil)
       |> assign(:weapon_to_edit, nil)
       |> assign(:campaign, campaign)
+      |> assign(:page_title, campaign.name)
       |> assign(:form, to_form(form))
       |> assign(:crew_member_form, crew_member_form)
       |> assign(:edit_crew_member_form, nil)
@@ -92,6 +93,13 @@ defmodule FiveAppsWeb.Campaigns.Show do
     {:ok, socket}
   end
 
+  @tabs ~w(general crew worlds turns)
+
+  def handle_params(params, _uri, socket) do
+    tab = if params["tab"] in @tabs, do: params["tab"], else: "general"
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
   def handle_event("validate", %{"form" => form_data}, socket) do
     socket =
       update(socket, :form, fn form ->
@@ -112,11 +120,6 @@ defmodule FiveAppsWeb.Campaigns.Show do
         {:noreply,
          socket |> assign(:form, form) |> put_flash(:error, "Failed to update campaign")}
     end
-  end
-
-  def handle_event("toggle_tab", %{"tab" => tab}, socket) do
-    socket = socket |> assign(:active_tab, tab)
-    {:noreply, socket}
   end
 
   def handle_event("toggle_crew_filter", %{"crew" => toggle_filter}, socket) do

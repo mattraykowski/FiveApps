@@ -1,39 +1,19 @@
 <Layouts.app {assigns}>
+  <:nav patch={~p"/campaigns/#{@campaign.id}"} active={@active_tab == "general"}>Overview</:nav>
+  <:nav patch={~p"/campaigns/#{@campaign.id}?tab=crew"} active={@active_tab == "crew"}>
+    Crew Roster
+  </:nav>
+  <:nav patch={~p"/campaigns/#{@campaign.id}?tab=worlds"} active={@active_tab == "worlds"}>
+    Worlds
+  </:nav>
+  <:nav patch={~p"/campaigns/#{@campaign.id}?tab=turns"} active={@active_tab == "turns"}>
+    Turns
+  </:nav>
+
   <.header>
     <h1 class="text-lg font-bold">Campaign: <em>{@campaign.name}</em></h1>
     <:actions></:actions>
   </.header>
-
-  <.tabs class="tabs-border mt-4 mb-4" size="lg">
-    <.tab
-      type="link"
-      title="Campaign Details"
-      active={@active_tab == "general"}
-      phx-click="toggle_tab"
-      phx-value-tab="general"
-    />
-    <.tab
-      type="link"
-      title="Crew Members"
-      active={@active_tab == "crew"}
-      phx-click="toggle_tab"
-      phx-value-tab="crew"
-    />
-    <.tab
-      type="link"
-      title="Worlds"
-      active={@active_tab == "worlds"}
-      phx-click="toggle_tab"
-      phx-value-tab="worlds"
-    />
-    <.tab
-      type="link"
-      title="Turns"
-      active={@active_tab == "turns"}
-      phx-click="toggle_tab"
-      phx-value-tab="turns"
-    />
-  </.tabs>
 
   <%= if @active_tab == "general" do %>
     <.simple_form for={@form} phx-change="validate" phx-submit="save">
