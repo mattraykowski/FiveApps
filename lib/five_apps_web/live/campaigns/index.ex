@@ -1,4 +1,8 @@
 defmodule FiveAppsWeb.Campaigns.Index do
+  @moduledoc """
+  Lists the current user's campaigns and creates new ones.
+  """
+
   use FiveAppsWeb, :live_view
 
   on_mount {FiveAppsWeb.LiveUserAuth, :live_user_required}
@@ -38,8 +42,6 @@ defmodule FiveAppsWeb.Campaigns.Index do
          |> push_navigate(to: ~p"/campaigns/#{campaign.id}")}
 
       {:error, form} ->
-        IO.inspect(form, label: "Form submission error")
-
         {:noreply,
          socket |> assign(:form, form) |> put_flash(:error, "Failed to create campaign")}
     end

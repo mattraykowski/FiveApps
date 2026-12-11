@@ -1,4 +1,8 @@
 defmodule FiveApps.Accounts do
+  @moduledoc """
+  Ash domain for user accounts, authentication tokens, and API keys.
+  """
+
   use Ash.Domain, otp_app: :five_apps, extensions: [AshJsonApi.Domain, AshAdmin.Domain]
 
   admin do

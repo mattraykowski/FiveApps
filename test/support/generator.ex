@@ -1,4 +1,8 @@
 defmodule FiveApps.Generator do
+  @moduledoc """
+  Ash.Generator helpers for building test data.
+  """
+
   use Ash.Generator
 
   def user(opts \\ []) do

@@ -10,24 +10,16 @@ defmodule FiveApps.Campaigns.Changes.EnsureSingleLeader do
 
   @impl true
   def change(changeset, _opts, _context) do
-    case Ash.Changeset.get_attribute(changeset, :is_leader) do
-      true ->
-        # Get the campaign_id from the current record
-        campaign_id =
-          Ash.Changeset.get_attribute(changeset, :campaign_id) ||
-            changeset.data.campaign_id
+    campaign_id =
+      Ash.Changeset.get_attribute(changeset, :campaign_id) || changeset.data.campaign_id
 
-        if campaign_id do
-          Ash.Changeset.after_action(changeset, fn _changeset, record ->
-            clear_other_leaders(record, campaign_id)
-            {:ok, record}
-          end)
-        else
-          changeset
-        end
-
-      _other ->
-        changeset
+    if Ash.Changeset.get_attribute(changeset, :is_leader) == true and campaign_id do
+      Ash.Changeset.after_action(changeset, fn _changeset, record ->
+        clear_other_leaders(record, campaign_id)
+        {:ok, record}
+      end)
+    else
+      changeset
     end
   end
 

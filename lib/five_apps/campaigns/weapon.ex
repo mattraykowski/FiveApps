@@ -1,4 +1,8 @@
 defmodule FiveApps.Campaigns.Weapon do
+  @moduledoc """
+  A weapon carried by a crew member.
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,

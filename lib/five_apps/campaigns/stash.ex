@@ -1,4 +1,8 @@
 defmodule FiveApps.Campaigns.Stash do
+  @moduledoc """
+  The campaign's stash of credits and other resources.
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,

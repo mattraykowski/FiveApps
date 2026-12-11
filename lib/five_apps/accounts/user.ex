@@ -1,4 +1,8 @@
 defmodule FiveApps.Accounts.User do
+  @moduledoc """
+  A user account, authenticated by password, magic link, or API key.
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Accounts,

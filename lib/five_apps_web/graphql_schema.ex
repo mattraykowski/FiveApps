@@ -1,4 +1,8 @@
 defmodule FiveAppsWeb.GraphqlSchema do
+  @moduledoc """
+  Absinthe GraphQL schema built from the Ash domains.
+  """
+
   use Absinthe.Schema
 
   use AshGraphql,

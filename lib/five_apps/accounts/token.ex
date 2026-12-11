@@ -1,4 +1,8 @@
 defmodule FiveApps.Accounts.Token do
+  @moduledoc """
+  Authentication tokens issued by AshAuthentication.
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Accounts,

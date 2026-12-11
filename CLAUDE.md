@@ -33,13 +33,20 @@ The application is organized into two primary Ash domains:
    - `CrewMember` - Individual crew members in a campaign
    - `Ship` - Player's ship with optional name
    - `Stash` - Campaign inventory/resources
-   - `Weapon` - Weapons associated with campaigns
+   - `Weapon` - Weapons carried by crew members
+   - `World` - World record sheet: traits, license status, invasion status, notes
+   - `LocalPatron` / `LocalRival` - Patrons and rivals known on a world
+   - `Species` / `SpeciesSubtype` - Read-only reference data for crew species (seeded, see below)
 
 ### Key Relationships
 
 - `Campaign` belongs to `User` (owner)
 - `Campaign` has one `Ship` and one `Stash`
-- `Campaign` has many `CrewMembers`
+- `Campaign` has many `CrewMembers` and many `Worlds` (both sorted by creation order)
+- `World` has many `LocalPatrons` and `LocalRivals`, deleted along with the world
+- `CrewMember` belongs to `Species` and optionally `SpeciesSubtype`; the
+  `SyncSpeciesSubtype` change keeps them consistent (Primary Alien and Strange
+  Character require a matching subtype, other species have none)
 - Ship and Stash are cascade-deleted when Campaign is destroyed
 
 ### Web Layer Structure
@@ -62,11 +69,9 @@ The application is organized into two primary Ash domains:
 
 ### Helper Modules
 
-Name generation utilities in `lib/five_apps/helpers/`:
-- `NameGenerator` - Base name generation logic
-- `CrewMemberNameGenerator` - Generate crew member names
-- `CrewNameGenerator` - Generate crew names
-- `ShipNameGenerator` - Generate ship names
+`FiveApps.Helpers.NameGenerator` (`lib/five_apps/helpers/name_generator.ex`) generates
+ship names (`generate_ship_name/0`), crew member names (`generate_crew_member_name/1`)
+and crew/group names (`generate_group_name/0`).
 
 ## Development Commands
 
@@ -170,4 +175,8 @@ Ash.get!(Campaign, id) |> Ash.load!([:ship, :stash])
 - Use Test-Driven Development approach
 - Campaign cascade deletion is handled via `cascade_destroy` changes
 - Ship name is optional (`allow_nil?: true`)
+- Species reference data comes from `priv/repo/seeds/species_seeds.exs`, loaded by
+  `priv/repo/seeds.exs` (so by `mix setup` / `mix ecto.setup`). Existing databases need
+  `mix run priv/repo/seeds/species_seeds.exs` once; it is safe to re-run. Tests use
+  `FiveApps.SpeciesFixtures.seed_species/0` instead
 - All campaigns track: status, difficulty, turn_number, story_points, victory condition, notes
