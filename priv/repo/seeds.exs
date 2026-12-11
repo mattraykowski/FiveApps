@@ -9,3 +9,6 @@
 #
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
+
+# Reference data (idempotent: existing rows are left alone)
+Code.require_file("seeds/species_seeds.exs", __DIR__)

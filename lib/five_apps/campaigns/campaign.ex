@@ -1,4 +1,8 @@
 defmodule FiveApps.Campaigns.Campaign do
+  @moduledoc """
+  A Five Parsecs campaign owned by a user, with its ship, stash, crew, and worlds.
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
@@ -120,7 +124,15 @@ defmodule FiveApps.Campaigns.Campaign do
 
   relationships do
     belongs_to :owner, FiveApps.Accounts.User
-    has_many :crew_members, FiveApps.Campaigns.CrewMember
+
+    has_many :crew_members, FiveApps.Campaigns.CrewMember do
+      sort inserted_at: :asc, id: :asc
+    end
+
+    has_many :worlds, FiveApps.Campaigns.World do
+      sort inserted_at: :asc, id: :asc
+    end
+
     has_one :stash, FiveApps.Campaigns.Stash
     has_one :ship, FiveApps.Campaigns.Ship
   end

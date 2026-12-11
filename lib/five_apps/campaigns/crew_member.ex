@@ -1,4 +1,8 @@
 defmodule FiveApps.Campaigns.CrewMember do
+  @moduledoc """
+  A member of a campaign's crew, including species, status flags, and leader designation.
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
@@ -18,16 +22,26 @@ defmodule FiveApps.Campaigns.CrewMember do
     defaults [:read]
 
     create :create do
-      accept [:name, :species, :campaign_id, :is_kia, :is_sick_bay]
+      accept [
+        :name,
+        :species_name,
+        :campaign_id,
+        :is_kia,
+        :is_sick_bay,
+        :species_id,
+        :species_subtype_id
+      ]
+
       argument :weapons, {:array, :map}, default: []
 
       change manage_relationship(:weapons, type: :direct_control)
+      change FiveApps.Campaigns.Changes.SyncSpeciesSubtype
     end
 
     update :update do
       accept [
         :name,
-        :species,
+        :species_name,
         :background,
         :motivation,
         :class,
@@ -42,12 +56,15 @@ defmodule FiveApps.Campaigns.CrewMember do
         :experience,
         :is_leader,
         :is_kia,
-        :is_sick_bay
+        :is_sick_bay,
+        :species_id,
+        :species_subtype_id
       ]
 
       require_atomic? false
 
       change FiveApps.Campaigns.Changes.EnsureSingleLeader
+      change FiveApps.Campaigns.Changes.SyncSpeciesSubtype
     end
 
     destroy :destroy do
@@ -65,9 +82,10 @@ defmodule FiveApps.Campaigns.CrewMember do
       allow_nil? false
     end
 
-    attribute :species, :string do
+    attribute :species_name, :string do
       public? true
-      allow_nil? false
+      allow_nil? true
+      source :species
     end
 
     attribute :background, :string
@@ -135,5 +153,15 @@ defmodule FiveApps.Campaigns.CrewMember do
   relationships do
     belongs_to :campaign, FiveApps.Campaigns.Campaign
     has_many :weapons, FiveApps.Campaigns.Weapon
+
+    belongs_to :species, FiveApps.Campaigns.Species do
+      allow_nil? true
+      attribute_type :uuid
+    end
+
+    belongs_to :species_subtype, FiveApps.Campaigns.SpeciesSubtype do
+      allow_nil? true
+      attribute_type :uuid
+    end
   end
 end
