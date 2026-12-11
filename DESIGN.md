@@ -423,8 +423,8 @@ Domain components are built on top of these, one module per area:
 
 | Module | Components / helpers |
 |---|---|
-| `FiveAppsWeb.Components.Worlds` (`components/worlds.ex`) | `<.world_sheet>`: license and invasion badges, trait boxes, notes, error-bordered invasion block, patron and rival entries; `trait_list/1` (splits the free-text traits on commas and newlines), `license_status/1`, `worlds_summary/1` |
-| `FiveAppsWeb.Components.Crew` (`components/crew.ex`) | `<.crew_card>` (section 7 treatments, stat grid, details, weapons), `<.weapons_table>`; `species_label/1`, `modifier/1` (`+1`), `range_label/1` (`24"`), `crew_counts/1`, `crew_summary/1` |
+| `FiveAppsWeb.Components.Worlds` (`components/worlds.ex`) | `<.world_sheet>`: license and invasion badges, trait boxes, notes, error-bordered invasion block, patron and rival entries; `<.world_brief>`: compact preview (badges, trait chips, contact names, link to the World Sheet) for dashboards; `trait_list/1` (splits the free-text traits on commas and newlines), `license_status/1`, `worlds_summary/1` |
+| `FiveAppsWeb.Components.Crew` (`components/crew.ex`) | `<.crew_card>` (section 7 treatments, stat grid, details, weapons), `<.weapons_table>`, `<.crew_manifest>` (compact roster rows with badges and a `CS +1 • T4` brief, for dashboards); `species_label/1`, `modifier/1` (`+1`), `range_label/1` (`24"`), `crew_counts/1`, `crew_summary/1` |
 
 ### App shell
 `<Layouts.app {assigns}>` (`lib/five_apps_web/components/layouts.ex`) renders the command

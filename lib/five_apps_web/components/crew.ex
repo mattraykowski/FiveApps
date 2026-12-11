@@ -140,6 +140,54 @@ defmodule FiveAppsWeb.Components.Crew do
     """
   end
 
+  @doc """
+  A compact roster preview: one row per crew member with status badges, the
+  identity line and carried weapons, and a stat brief (`CS +1 • T4`).
+  """
+  attr :crew_members, :list, required: true
+
+  def crew_manifest(assigns) do
+    ~H"""
+    <p :if={@crew_members == []} class="font-body text-body-sm text-on-surface-variant">
+      No crew members yet.
+    </p>
+    <ul :if={@crew_members != []} class="divide-y divide-outline-variant">
+      <li :for={member <- @crew_members} class="py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0 flex flex-col gap-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class={[
+              "font-headline text-headline-sm uppercase truncate",
+              if(member.is_kia, do: "line-through text-on-surface-variant", else: "text-on-surface")
+            ]}>
+              {member.name}
+            </span>
+            <.status_badge :if={member.is_leader} status={:leader} />
+            <.status_badge :if={member.is_sick_bay} status={:sick_bay} />
+            <.status_badge :if={member.is_kia} status={:kia} />
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant truncate">
+            {manifest_line(member)}
+          </p>
+        </div>
+        <span class="font-mono text-mono-sm tabular-nums text-on-surface-variant shrink-0">
+          {stat_brief(member)}
+        </span>
+      </li>
+    </ul>
+    """
+  end
+
+  defp manifest_line(member) do
+    weapons = member |> Map.get(:weapons, []) |> List.wrap() |> Enum.map_join(", ", & &1.name)
+
+    [species_label(member), weapons]
+    |> Enum.reject(&blank?/1)
+    |> Enum.join(" • ")
+  end
+
+  @doc "A one-glance stat brief for the manifest: combat skill and toughness."
+  def stat_brief(member), do: "CS #{modifier(member.combat)} • T#{member.toughness}"
+
   @doc "The weapons a crew member carries, as a record-sheet table."
   attr :weapons, :list, required: true
   attr :crew_member_id, :string, required: true

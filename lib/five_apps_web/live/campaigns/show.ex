@@ -22,27 +22,6 @@ defmodule FiveAppsWeb.Campaigns.Show do
   end
 
   defp mount_campaign(campaign, socket) do
-    form =
-      Campaigns.form_to_update_campaign(campaign,
-        actor: socket.assigns.current_user,
-        forms: [
-          ship: [
-            type: :single,
-            resource: FiveApps.Campaigns.Ship,
-            create_action: :create,
-            update_action: :update,
-            data: campaign.ship
-          ],
-          stash: [
-            resource: FiveApps.Campaigns.Stash,
-            create_action: :create,
-            update_action: :update,
-            data: campaign.stash
-          ]
-        ]
-      )
-      |> AshPhoenix.Form.ensure_can_submit!()
-
     crew_member_form =
       AshPhoenix.Form.for_create(FiveApps.Campaigns.CrewMember, :create,
         actor: socket.assigns.current_user
@@ -68,7 +47,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
       |> assign(:weapon_to_edit, nil)
       |> assign(:campaign, campaign)
       |> assign(:page_title, campaign.name)
-      |> assign(:form, to_form(form))
+      |> assign(:form, campaign_form(campaign, socket.assigns.current_user))
       |> assign(:crew_member_form, crew_member_form)
       |> assign(:edit_crew_member_form, nil)
       |> assign(:weapon_form, nil)
@@ -111,9 +90,16 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
   def handle_event("save", %{"form" => form_data}, socket) do
     case AshPhoenix.Form.submit(socket.assigns.form, params: form_data) do
-      {:ok, _} ->
+      {:ok, updated} ->
+        campaign = fetch_campaign(updated.id, socket.assigns.current_user)
+
         {:noreply,
          socket
+         |> assign(
+           campaign: campaign,
+           page_title: campaign.name,
+           form: campaign_form(campaign, socket.assigns.current_user)
+         )
          |> put_flash(:info, "Campaign updated successfully")}
 
       {:error, form} ->
@@ -675,6 +661,30 @@ defmodule FiveAppsWeb.Campaigns.Show do
       _ ->
         {false, []}
     end
+  end
+
+  defp campaign_form(campaign, actor) do
+    campaign
+    |> Campaigns.form_to_update_campaign(
+      actor: actor,
+      forms: [
+        ship: [
+          type: :single,
+          resource: FiveApps.Campaigns.Ship,
+          create_action: :create,
+          update_action: :update,
+          data: campaign.ship
+        ],
+        stash: [
+          resource: FiveApps.Campaigns.Stash,
+          create_action: :create,
+          update_action: :update,
+          data: campaign.stash
+        ]
+      ]
+    )
+    |> AshPhoenix.Form.ensure_can_submit!()
+    |> to_form()
   end
 
   defp fetch_campaign(id, actor) do

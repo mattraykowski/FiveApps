@@ -129,6 +129,30 @@ defmodule FiveAppsWeb.Components.CrewTest do
     end
   end
 
+  describe "crew_manifest/1" do
+    test "lists crew with status badges, identity and a stat brief" do
+      roster = [
+        crew(%{is_leader: true, weapons: [%{name: "Military Rifle"}]}),
+        crew(%{id: "c2", name: "Talia Orlov", is_sick_bay: true})
+      ]
+
+      assigns = %{roster: roster}
+      html = rendered_to_string(~H"<.crew_manifest crew_members={@roster} />")
+
+      assert html =~ "Mira Vance"
+      assert html =~ "Talia Orlov"
+      assert html =~ "Leader"
+      assert html =~ "Sick Bay"
+      assert html =~ "Military Rifle"
+      assert html =~ "CS +1 • T4"
+    end
+
+    test "says so when the roster is empty" do
+      assigns = %{}
+      assert rendered_to_string(~H"<.crew_manifest crew_members={[]} />") =~ "No crew members yet"
+    end
+  end
+
   describe "helpers" do
     test "species_label/1" do
       assert species_label(crew()) == "Primary Alien (K'Erin)"

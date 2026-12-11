@@ -11,94 +11,142 @@
   </:nav>
 
   <%= if @active_tab == "general" do %>
-    <.simple_form for={@form} phx-change="validate" phx-submit="save">
-      <.button color="primary" type="submit" phx-disable-with="Saving...">
-        Update Campaign
-      </.button>
+    <.simple_form for={@form} phx-change="validate" phx-submit="save" class="flex flex-col gap-6">
+      <%!-- Campaign summary: the page's hero panel --%>
+      <section class="bg-surface-container-low border border-outline-variant rounded-md p-5 chamfer-tr flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant pb-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="font-headline text-headline-lg uppercase tracking-wide text-on-surface">
+              Campaign Log
+            </h1>
+            <.status_badge status={@campaign.status} />
+            <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+              {@campaign.difficulty}
+            </span>
+          </div>
+          <.button color="primary" type="submit" phx-disable-with="Saving..." class="mr-3">
+            <.icon name="hero-check" class="size-[18px]" /> Save Campaign
+          </.button>
+        </div>
 
-      <div class="grid grid-cols-3 gap-4">
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h2 class="text-lg font-bold">Details</h2>
-          <.input field={@form[:name]} type="text" label="Name" required />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4">
+          <.input field={@form[:name]} type="text" label="Campaign Name" required />
+          <.input
+            field={@form[:status]}
+            type="select"
+            label="Status"
+            options={[{"Creating", "creating"}, {"Active", "active"}, {"Abandoned", "abandoned"}]}
+          />
+          <.input
+            field={@form[:difficulty]}
+            type="select"
+            label="Difficulty"
+            options={[
+              {"Easy", "easy"},
+              {"Normal", "normal"},
+              {"Challenging", "challenging"},
+              {"Hardcore", "hardcore"},
+              {"Insanity", "insanity"}
+            ]}
+          />
+          <.input field={@form[:victory]} type="text" label="Victory Condition" />
+        </div>
 
-          <div>
-            <div class="grid grid-cols-2 gap-2">
-              <.input
-                field={@form[:status]}
-                type="select"
-                label="Status"
-                options={["creating", "active", "abandoned"]}
-              />
-              <.input
-                field={@form[:difficulty]}
-                type="select"
-                label="Difficulty"
-                options={["easy", "normal", "challenging", "hardcore", "insanity"]}
-              />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <.input field={@form[:turn_number]} type="number" label="Current Turn" />
-              <.input field={@form[:story_points]} type="number" label="Story Points" />
-            </div>
-            <.input field={@form[:victory]} type="text" label="Victory Condition" />
+        <% crew_counts = crew_counts(@campaign.crew_members) %>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <.stat_box label="Campaign Turn" field={@form[:turn_number]} tone="primary" min="0" />
+          <.stat_box label="Story Points" field={@form[:story_points]} tone="secondary" min="0" />
+          <.stat_box
+            label="Active Crew"
+            value={"#{crew_counts.active} / #{crew_counts.total}"}
+            size="lg"
+            class="p-3 gap-1"
+          />
+          <.stat_box
+            label="Worlds Logged"
+            value={length(@campaign.worlds)}
+            size="lg"
+            tone="muted"
+            class="p-3 gap-1"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-x-4">
+          <div class="lg:col-span-5">
+            <.input field={@form[:description]} type="textarea" label="Description" rows="3" />
+          </div>
+          <div class="lg:col-span-7">
+            <.input field={@form[:notes]} type="textarea" label="Commander's Notes" rows="3" />
           </div>
         </div>
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h2 class="text-lg font-bold">Stash</h2>
-          <.inputs_for :let={stash_form} field={@form[:stash]}>
-            <div class="grid grid-cols-2 gap-2">
-              <.input field={stash_form[:notes]} type="textarea" label="Stash Notes" class="h-48" />
-              <div class="flex flex-col">
-                <.input field={stash_form[:credits]} type="number" label="Credits" />
-                <.input field={stash_form[:patrons]} type="number" label="Patrons" />
-                <.input field={stash_form[:rivals]} type="number" label="Rivals" />
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 flex flex-col gap-6">
+          <.panel title="Crew Manifest" caption={crew_summary(crew_counts)} id="crew-manifest">
+            <:actions>
+              <.link
+                patch={~p"/campaigns/#{@campaign.id}?tab=crew"}
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-secondary text-secondary font-label text-label-sm uppercase tracking-wider hover:bg-secondary/10 transition-colors duration-state-change"
+              >
+                Full Roster <.icon name="hero-arrow-right" class="size-3.5" />
+              </.link>
+            </:actions>
+            <.crew_manifest crew_members={@campaign.crew_members} />
+          </.panel>
+
+          <.panel title="Stash" caption="Shared credits, contacts and gear.">
+            <.inputs_for :let={stash_form} field={@form[:stash]}>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <.stat_box
+                  label="Credits"
+                  field={stash_form[:credits]}
+                  min="0"
+                  class="col-span-2 sm:col-span-1"
+                />
+                <.stat_box label="Patrons" field={stash_form[:patrons]} tone="secondary" min="0" />
+                <.stat_box label="Rivals" field={stash_form[:rivals]} min="0" />
               </div>
-            </div>
-          </.inputs_for>
+              <.input field={stash_form[:notes]} type="textarea" label="Stash Notes" rows="4" />
+            </.inputs_for>
+          </.panel>
         </div>
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h2 class="text-lg font-bold">Ship</h2>
-          <div>
+
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <.panel title="Ship" caption="Vessel registration and condition.">
             <.inputs_for :let={ship_form} field={@form[:ship]}>
-              <div class="flex">
+              <div class="flex items-end gap-2">
                 <div class="flex-auto">
                   <.input field={ship_form[:name]} type="text" label="Ship Name" />
                 </div>
-                <.button
-                  color="secondary"
-                  type="button"
+                <.icon_button
+                  icon="hero-arrow-path"
+                  label="Generate random ship name"
                   phx-click="generate_ship_name"
-                  class="flex-none self-end ml-2 mb-1"
-                  aria-label="Generate Random Ship Name"
-                >
-                  <.icon name="hero-arrow-path-rounded-square" />
-                  <span class="sr-only">Generate Random Ship Name</span>
-                </.button>
+                  class="mb-1"
+                />
               </div>
-
-              <div class="grid grid-cols-3 gap-2">
-                <.input field={ship_form[:hull]} type="number" label="Hull" size="small " />
-                <.input field={ship_form[:debt]} type="number" label="Debt" />
-                <.input field={ship_form[:event]} type="number" label="Event" />
-
-                <.input field={ship_form[:clock]} type="number" label="Clock" />
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <.stat_box label="Hull" field={ship_form[:hull]} tone="secondary" min="0" />
+                <.stat_box label="Debt" field={ship_form[:debt]} min="0" />
+                <.stat_box label="Event" field={ship_form[:event]} min="0" />
+                <.stat_box label="Clock" field={ship_form[:clock]} tone="muted" min="0" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+                <.input field={ship_form[:traits]} type="text" label="Ship Traits" />
+                <.input field={ship_form[:upgrades]} type="text" label="Upgrades" />
                 <.input field={ship_form[:rumors]} type="text" label="Rumors" />
                 <.input field={ship_form[:story_tracks]} type="text" label="Story Tracks" />
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <.input field={ship_form[:traits]} type="text" label="Traits" />
-                <.input field={ship_form[:upgrades]} type="text" label="Upgrades" />
-              </div>
             </.inputs_for>
-          </div>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-4 w-auto mt-4">
-        <div class="bg-base-200 p-4 rounded-lg">
-          <.input field={@form[:description]} type="textarea" label="Description" />
-        </div>
-        <div class="bg-base-200 p-4 rounded-lg">
-          <.input field={@form[:notes]} type="textarea" label="Notes" />
+          </.panel>
+
+          <.world_brief
+            :if={@campaign.worlds != []}
+            id="latest-world"
+            world={List.last(@campaign.worlds)}
+            href={~p"/campaigns/#{@campaign.id}?tab=worlds"}
+          />
         </div>
       </div>
     </.simple_form>

@@ -749,6 +749,103 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     end
   end
 
+  describe "overview" do
+    setup %{conn: conn} do
+      user = generate(user())
+      conn = log_in_user(conn, user)
+      {:ok, campaign} = Campaigns.create_campaign(%{name: "Kestrel Syndicate"}, actor: user)
+
+      {:ok, _leader} =
+        Campaigns.create_crew_member(
+          %{name: "Mira Vance", species_name: "Human", campaign_id: campaign.id},
+          actor: user
+        )
+
+      {:ok, _world} =
+        Campaigns.create_world(
+          %{name: "Dustfall", traits: "Arid", campaign_id: campaign.id},
+          actor: user
+        )
+
+      %{conn: conn, user: user, campaign: campaign}
+    end
+
+    test "lays out the summary, ship, stash, crew manifest and latest world", %{
+      conn: conn,
+      campaign: campaign
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
+
+      assert has_element?(view, "section.chamfer-tr h1", "Campaign Log")
+      assert has_element?(view, "input[type=number][name='form[turn_number]']")
+      assert has_element?(view, "input[type=number][name='form[story_points]']")
+      assert has_element?(view, "input[name='form[ship][name]']")
+      assert has_element?(view, "input[type=number][name='form[ship][hull]']")
+      assert has_element?(view, "input[type=number][name='form[stash][credits]']")
+      assert has_element?(view, "#crew-manifest", "Mira Vance")
+      assert has_element?(view, "#crew-manifest a[href$='?tab=crew']")
+      assert has_element?(view, "#latest-world", "Dustfall")
+      assert has_element?(view, "#latest-world a[href$='?tab=worlds']")
+    end
+
+    test "saving updates the campaign, ship and stash and refreshes the header", %{
+      conn: conn,
+      campaign: campaign
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
+
+      html =
+        view
+        |> element("form[phx-submit='save']")
+        |> render_submit(%{
+          form: %{
+            name: "Kestrel Collective",
+            turn_number: 7,
+            story_points: 4,
+            ship: %{name: "Rusty Sparrow", hull: 18},
+            stash: %{credits: 1450}
+          }
+        })
+
+      assert html =~ "Campaign updated successfully"
+
+      updated = Campaigns.get_campaign!(campaign.id, authorize?: false, load: [:ship, :stash])
+      assert updated.name == "Kestrel Collective"
+      assert updated.turn_number == 7
+      assert updated.story_points == 4
+      assert updated.ship.name == "Rusty Sparrow"
+      assert updated.ship.hull == 18
+      assert updated.stash.credits == 1450
+
+      assert page_title(view) =~ "Kestrel Collective"
+      assert has_element?(view, "header span", "Kestrel Collective")
+
+      view
+      |> element("form[phx-submit='save']")
+      |> render_submit(%{form: %{turn_number: 8, ship: %{hull: 17}}})
+
+      again = Campaigns.get_campaign!(campaign.id, authorize?: false, load: [:ship])
+      assert again.name == "Kestrel Collective"
+      assert again.turn_number == 8
+      assert again.ship.hull == 17
+      assert again.ship.name == "Rusty Sparrow"
+    end
+
+    test "generates a ship name", %{conn: conn, campaign: campaign} do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
+
+      view |> element("button[phx-click='generate_ship_name']") |> render_click()
+
+      [value] =
+        view
+        |> render()
+        |> Floki.parse_document!()
+        |> Floki.attribute("input[name='form[ship][name]']", "value")
+
+      assert value != ""
+    end
+  end
+
   describe "campaign navigation" do
     setup %{conn: conn} do
       user = generate(user())

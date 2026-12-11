@@ -161,6 +161,81 @@ defmodule FiveAppsWeb.Components.Worlds do
     """
   end
 
+  @doc """
+  A compact world preview for the campaign overview: name, badges, traits and
+  the names of local patrons and rivals, with a link to the full World Sheet.
+  """
+  attr :world, :map, required: true
+  attr :href, :string, required: true
+  attr :label, :string, default: "Latest World"
+  attr :rest, :global
+
+  def world_brief(assigns) do
+    world = assigns.world
+
+    assigns =
+      assign(assigns,
+        traits: trait_list(world.traits),
+        invaded?: not blank?(world.invading_force) or not blank?(world.war_progress)
+      )
+
+    ~H"""
+    <section
+      class="bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col gap-4"
+      {@rest}
+    >
+      <header class="flex items-start justify-between gap-3 border-b border-outline-variant pb-3">
+        <div class="flex flex-col gap-1 min-w-0">
+          <span class={micro_label()}>{@label}</span>
+          <h2 class="font-headline text-headline-md uppercase tracking-wide text-on-surface break-words">
+            {@world.name}
+          </h2>
+          <div class="flex flex-wrap gap-1.5">
+            <.status_badge status={license_status(@world.license_requirement)} />
+            <.status_badge :if={@invaded?} status={:invaded} />
+          </div>
+        </div>
+        <.link
+          patch={@href}
+          class="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded border border-secondary text-secondary font-label text-label-sm uppercase tracking-wider hover:bg-secondary/10 transition-colors duration-state-change"
+        >
+          World Sheet <.icon name="hero-arrow-right" class="size-3.5" />
+        </.link>
+      </header>
+
+      <ul :if={@traits != []} class="flex flex-wrap gap-2">
+        <li
+          :for={trait <- @traits}
+          class="px-2.5 py-0.5 rounded bg-surface-container border border-outline-variant font-body text-body-sm"
+        >
+          {trait}
+        </li>
+      </ul>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded p-3">
+          <span class="block font-label text-label-sm uppercase tracking-wider text-secondary mb-1">
+            Local Patrons ({length(@world.local_patrons)})
+          </span>
+          <ul class="font-body text-body-sm text-on-surface flex flex-col gap-1">
+            <li :for={patron <- @world.local_patrons}>{patron.name}</li>
+            <li :if={@world.local_patrons == []} class="text-on-surface-variant">None known</li>
+          </ul>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded p-3">
+          <span class="block font-label text-label-sm uppercase tracking-wider text-error mb-1">
+            Local Rivals ({length(@world.local_rivals)})
+          </span>
+          <ul class="font-body text-body-sm text-on-surface flex flex-col gap-1">
+            <li :for={rival <- @world.local_rivals}>{rival.rival_type}</li>
+            <li :if={@world.local_rivals == []} class="text-on-surface-variant">None known</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    """
+  end
+
   attr :title, :string, required: true
   attr :caption, :string, required: true
   attr :add_label, :string, required: true

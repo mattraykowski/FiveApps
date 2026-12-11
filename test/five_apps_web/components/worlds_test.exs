@@ -87,6 +87,32 @@ defmodule FiveAppsWeb.Components.WorldsTest do
     end
   end
 
+  describe "world_brief/1" do
+    test "summarises a world with traits, badges and contact names" do
+      assigns = %{
+        world:
+          world(%{
+            invading_force: "Swarm",
+            local_patrons: [%{id: "p1", name: "Corporate Fixer"}],
+            local_rivals: [%{id: "r1", rival_type: "Criminal Gang"}]
+          })
+      }
+
+      html =
+        rendered_to_string(~H|<.world_brief world={@world} href="/campaigns/1?tab=worlds" />|)
+
+      assert html =~ "Kestrel IV"
+      assert html =~ "Permit Held"
+      assert html =~ "Invaded"
+      assert html =~ "Busy Markets"
+      assert html =~ "Local Patrons (1)"
+      assert html =~ "Corporate Fixer"
+      assert html =~ "Local Rivals (1)"
+      assert html =~ "Criminal Gang"
+      assert html =~ ~s(href="/campaigns/1?tab=worlds")
+    end
+  end
+
   describe "helpers" do
     test "trait_list/1 splits on commas and newlines" do
       assert trait_list("Busy Markets, Dangerous") == ["Busy Markets", "Dangerous"]

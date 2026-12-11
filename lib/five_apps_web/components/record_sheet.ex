@@ -122,7 +122,7 @@ defmodule FiveAppsWeb.Components.RecordSheet do
         name={@name}
         value={@input_value}
         class={[
-          "w-16 text-center bg-transparent border-0 p-0 font-headline tabular-nums",
+          "w-full min-w-0 text-center bg-transparent border-0 p-0 font-headline tabular-nums",
           "focus:outline-none focus:ring-0",
           value_size(@size),
           value_tone(@tone)
