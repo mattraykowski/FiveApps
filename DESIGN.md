@@ -447,6 +447,15 @@ Pages don't add their own outer container or top margin: the shell's `<main>` al
 provides the padding and `gap-6` section rhythm. Set `page_title` on each LiveView; the
 browser tab shows "<page_title> · Five Apps".
 
+### Authentication pages
+Sign in, register, password reset, confirmation and the magic-link page are rendered by
+AshAuthentication Phoenix, outside the app shell. They are styled only through
+`FiveAppsWeb.AuthOverrides` (`lib/five_apps_web/auth_overrides.ex`), which sets token classes
+on each component: a chamfered `surface-container-low` panel on the terminal grid, a
+"Five Apps" text banner, label-sm field labels, `surface-container-lowest` inputs with a
+secondary focus ring, and primary buttons. Don't fork the auth LiveViews to restyle them.
+The magic-link request button shares the password form's submit class, so both are primary.
+
 ### Living style guide
 In dev, **`/dev/design`** renders every colour role, the type scale, the record-sheet
 components and the DaisyUI controls. Use its theme toggle to check both themes. Add any
