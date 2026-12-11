@@ -123,6 +123,7 @@ When making resource changes, use the iterative dev workflow:
 5. The dev migrations will be rolled back and squashed into the final migration
 
 ### LiveView Structure
+- Follow `DESIGN.md` for all UI work (tokens, components, domain state styling, and how to convert Stitch markup)
 - Put LiveView rendering in `.html.heex` files (not inline in `.ex` files)
 - Keep LiveView components self-contained in `.ex` files
 - Use `on_mount {FiveAppsWeb.LiveUserAuth, :live_user_required}` for authenticated routes
