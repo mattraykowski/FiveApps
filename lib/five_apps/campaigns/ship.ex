@@ -7,7 +7,8 @@ defmodule FiveApps.Campaigns.Ship do
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
     extensions: [AshJsonApi.Resource],
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
   postgres do
     table "ships"
@@ -29,6 +30,16 @@ defmodule FiveApps.Campaigns.Ship do
     update :update do
       accept [:name, :hull, :debt, :traits, :upgrades, :story_tracks, :event, :clock, :rumors]
       primary? true
+    end
+  end
+
+  policies do
+    policy action_type(:create) do
+      authorize_if {FiveApps.Campaigns.Checks.ActorOwnsParent, attribute: :campaign_id}
+    end
+
+    policy action_type([:read, :update, :destroy]) do
+      authorize_if relates_to_actor_via([:campaign, :owner])
     end
   end
 

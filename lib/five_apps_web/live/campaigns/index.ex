@@ -10,7 +10,7 @@ defmodule FiveAppsWeb.Campaigns.Index do
   alias FiveApps.Campaigns
 
   def mount(_params, _session, socket) do
-    campaigns = Campaigns.list_campaigns!()
+    campaigns = Campaigns.list_campaigns!(actor: socket.assigns.current_user)
 
     form =
       Campaigns.form_to_create_campaign(actor: socket.assigns.current_user)
@@ -48,12 +48,11 @@ defmodule FiveAppsWeb.Campaigns.Index do
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
-    campaign = Campaigns.get_campaign!(id)
-    Campaigns.delete_campaign!(campaign, actor: socket.assigns.current_user)
+    Campaigns.delete_campaign!(id, actor: socket.assigns.current_user)
 
     {:noreply,
      socket
      |> put_flash(:info, "Campaign deleted successfully")
-     |> assign(campaigns: Campaigns.list_campaigns!())}
+     |> assign(campaigns: Campaigns.list_campaigns!(actor: socket.assigns.current_user))}
   end
 end

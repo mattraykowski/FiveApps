@@ -6,7 +6,8 @@ defmodule FiveApps.Campaigns.World do
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
   postgres do
     table "worlds"
@@ -44,6 +45,16 @@ defmodule FiveApps.Campaigns.World do
     destroy :destroy do
       change cascade_destroy(:local_patrons, action: :destroy, after_action?: false)
       change cascade_destroy(:local_rivals, action: :destroy, after_action?: false)
+    end
+  end
+
+  policies do
+    policy action_type(:create) do
+      authorize_if {FiveApps.Campaigns.Checks.ActorOwnsParent, attribute: :campaign_id}
+    end
+
+    policy action_type([:read, :update, :destroy]) do
+      authorize_if relates_to_actor_via([:campaign, :owner])
     end
   end
 

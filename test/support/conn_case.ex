@@ -31,6 +31,24 @@ defmodule FiveAppsWeb.ConnCase do
     end
   end
 
+  @doc """
+  Signs `user` in on `conn` with a real session token. The user must have been
+  generated with the password `"password"` (the `FiveApps.Generator` default).
+  """
+  def log_in_user(conn, user) do
+    {:ok, %{__metadata__: %{token: token}}} =
+      FiveApps.Accounts.User
+      |> Ash.Query.for_read(:sign_in_with_password, %{
+        email: user.email,
+        password: "password"
+      })
+      |> Ash.read_one()
+
+    conn
+    |> Phoenix.ConnTest.init_test_session(%{})
+    |> Plug.Conn.put_session(:user_token, token)
+  end
+
   setup tags do
     FiveApps.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}

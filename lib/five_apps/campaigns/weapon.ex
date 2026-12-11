@@ -7,7 +7,8 @@ defmodule FiveApps.Campaigns.Weapon do
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
     extensions: [AshJsonApi.Resource],
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
   postgres do
     table "weapons"
@@ -29,6 +30,16 @@ defmodule FiveApps.Campaigns.Weapon do
     update :update do
       primary? true
       accept [:name, :range, :shot, :damage, :traits]
+    end
+  end
+
+  policies do
+    policy action_type(:create) do
+      authorize_if {FiveApps.Campaigns.Checks.ActorOwnsParent, attribute: :crew_member_id}
+    end
+
+    policy action_type([:read, :update, :destroy]) do
+      authorize_if relates_to_actor_via([:crew_member, :campaign, :owner])
     end
   end
 

@@ -9,8 +9,19 @@ defmodule FiveAppsWeb.Campaigns.Show do
   alias FiveApps.Helpers.NameGenerator
 
   def mount(%{"id" => id}, _session, socket) do
-    campaign = fetch_campaign(id)
+    case Campaigns.get_campaign(id, actor: socket.assigns.current_user) do
+      {:ok, _campaign} ->
+        mount_campaign(fetch_campaign(id, socket.assigns.current_user), socket)
 
+      {:error, _not_found} ->
+        {:ok,
+         socket
+         |> put_flash(:error, "Campaign not found")
+         |> push_navigate(to: ~p"/campaigns")}
+    end
+  end
+
+  defp mount_campaign(campaign, socket) do
     form =
       Campaigns.form_to_update_campaign(campaign,
         actor: socket.assigns.current_user,
@@ -177,7 +188,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
     case AshPhoenix.Form.submit(socket.assigns.crew_member_form, params: form_data_with_campaign) do
       {:ok, _crew_member} ->
         # Reload the campaign with updated crew members
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -209,7 +220,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
     case Campaigns.delete_crew_member!(crew_member.id, actor: socket.assigns.current_user) do
       :ok ->
         # Reload the campaign with updated crew members
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -274,7 +285,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
     case AshPhoenix.Form.submit(socket.assigns.edit_crew_member_form, params: form_data) do
       {:ok, _crew_member} ->
         # Reload the campaign with updated crew members
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -333,7 +344,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
     case AshPhoenix.Form.submit(socket.assigns.weapon_form, params: form_data_with_crew_member) do
       {:ok, _weapon} ->
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -380,9 +391,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
     case Campaigns.delete_weapon(weapon_id, actor: socket.assigns.current_user) do
       :ok ->
         campaign =
-          Campaigns.get_campaign!(socket.assigns.campaign.id,
-            load: [:ship, :stash, crew_members: [:weapons]]
-          )
+          fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -423,7 +432,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
     case AshPhoenix.Form.submit(socket.assigns.world_form, params: form_data_with_campaign) do
       {:ok, _world} ->
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -471,7 +480,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
     case Campaigns.delete_world(world, actor: socket.assigns.current_user) do
       :ok ->
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -528,7 +537,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
     case AshPhoenix.Form.submit(socket.assigns.patron_form, params: form_data_with_world) do
       {:ok, _patron} ->
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -555,7 +564,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
     case Campaigns.delete_local_patron(patron, actor: socket.assigns.current_user) do
       :ok ->
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -608,7 +617,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
     case AshPhoenix.Form.submit(socket.assigns.rival_form, params: form_data_with_world) do
       {:ok, _rival} ->
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -635,7 +644,7 @@ defmodule FiveAppsWeb.Campaigns.Show do
 
     case Campaigns.delete_local_rival(rival, actor: socket.assigns.current_user) do
       :ok ->
-        campaign = fetch_campaign(socket.assigns.campaign.id)
+        campaign = fetch_campaign(socket.assigns.campaign.id, socket.assigns.current_user)
 
         {:noreply,
          socket
@@ -665,8 +674,9 @@ defmodule FiveAppsWeb.Campaigns.Show do
     end
   end
 
-  defp fetch_campaign(id) do
+  defp fetch_campaign(id, actor) do
     Campaigns.get_campaign!(id,
+      actor: actor,
       load: [
         :ship,
         :stash,
