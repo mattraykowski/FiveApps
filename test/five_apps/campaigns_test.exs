@@ -5,7 +5,7 @@ defmodule FiveApps.CampaignsTest do
 
   describe "FiveApps.Campaigns.list_campaigns!" do
     test "when there are no campaigns, nothing is returned" do
-      assert Campaigns.list_campaigns!() == []
+      assert Campaigns.list_campaigns!(actor: generate(user())) == []
     end
   end
 
@@ -70,23 +70,24 @@ defmodule FiveApps.CampaignsTest do
 
   describe "FiveApps.Campaigns.delete_campaign" do
     test "deletes the campaign" do
-      campaign = generate(campaign())
+      actor = generate(user())
+      campaign = generate(campaign(actor: actor))
 
-      assert :ok = Campaigns.delete_campaign(campaign.id)
-      assert {:error, _} = Campaigns.get_campaign(campaign.id)
+      assert :ok = Campaigns.delete_campaign(campaign.id, actor: actor)
+      assert {:error, _} = Campaigns.get_campaign(campaign.id, authorize?: false)
     end
   end
 
   describe "FiveApps.Campaigns.create_crew_member" do
     test "creates a crew member for a campaign" do
-      campaign = generate(campaign())
+      actor = generate(user())
+      campaign = generate(campaign(actor: actor))
 
       {:ok, crew_member} =
-        Campaigns.create_crew_member(%{
-          name: "Test Crew Member",
-          species_name: "Human",
-          campaign_id: campaign.id
-        })
+        Campaigns.create_crew_member(
+          %{name: "Test Crew Member", species_name: "Human", campaign_id: campaign.id},
+          actor: actor
+        )
 
       assert crew_member.name == "Test Crew Member"
       assert crew_member.species_name == "Human"
@@ -96,7 +97,8 @@ defmodule FiveApps.CampaignsTest do
     end
 
     test "creates a crew member with weapons" do
-      campaign = generate(campaign())
+      actor = generate(user())
+      campaign = generate(campaign(actor: actor))
 
       {:ok, crew_member} =
         Campaigns.create_crew_member(
@@ -109,6 +111,7 @@ defmodule FiveApps.CampaignsTest do
               %{name: "Knife", range: "Melee", shot: 1, damage: 1, traits: "Melee"}
             ]
           },
+          actor: actor,
           load: [:weapons]
         )
 
@@ -122,23 +125,20 @@ defmodule FiveApps.CampaignsTest do
 
   describe "FiveApps.Campaigns.update_crew_member" do
     test "updates crew member luck and experience" do
-      campaign = generate(campaign())
+      actor = generate(user())
+      campaign = generate(campaign(actor: actor))
 
       {:ok, crew_member} =
-        Campaigns.create_crew_member(%{
-          name: "Veteran Crew Member",
-          species_name: "Human",
-          campaign_id: campaign.id
-        })
+        Campaigns.create_crew_member(
+          %{name: "Veteran Crew Member", species_name: "Human", campaign_id: campaign.id},
+          actor: actor
+        )
 
       assert crew_member.luck == 0
       assert crew_member.experience == 0
 
       {:ok, updated_crew_member} =
-        Campaigns.update_crew_member(crew_member, %{
-          luck: 3,
-          experience: 15
-        })
+        Campaigns.update_crew_member(crew_member, %{luck: 3, experience: 15}, actor: actor)
 
       assert updated_crew_member.luck == 3
       assert updated_crew_member.experience == 15
@@ -147,7 +147,8 @@ defmodule FiveApps.CampaignsTest do
 
   describe "FiveApps.Campaigns.delete_crew_member" do
     test "deletes crew member and cascades to weapons" do
-      campaign = generate(campaign())
+      actor = generate(user())
+      campaign = generate(campaign(actor: actor))
 
       {:ok, crew_member} =
         Campaigns.create_crew_member(
@@ -159,39 +160,45 @@ defmodule FiveApps.CampaignsTest do
               %{name: "Pistol", range: "12\"", shot: 2, damage: 1}
             ]
           },
+          actor: actor,
           load: [:weapons]
         )
 
       weapon_id = hd(crew_member.weapons).id
 
-      assert :ok = Campaigns.delete_crew_member(crew_member)
+      assert :ok = Campaigns.delete_crew_member(crew_member, actor: actor)
 
       # Verify the weapon was also deleted
-      assert {:error, %Ash.Error.Invalid{}} = Ash.get(FiveApps.Campaigns.Weapon, weapon_id)
+      assert {:error, %Ash.Error.Invalid{}} =
+               Ash.get(FiveApps.Campaigns.Weapon, weapon_id, actor: actor)
     end
   end
 
   describe "Weapon resource" do
     test "creates a weapon for a crew member" do
-      campaign = generate(campaign())
+      actor = generate(user())
+      campaign = generate(campaign(actor: actor))
 
       {:ok, crew_member} =
-        Campaigns.create_crew_member(%{
-          name: "Test Crew Member",
-          species_name: "Human",
-          campaign_id: campaign.id
-        })
+        Campaigns.create_crew_member(
+          %{name: "Test Crew Member", species_name: "Human", campaign_id: campaign.id},
+          actor: actor
+        )
 
       weapon =
         FiveApps.Campaigns.Weapon
-        |> Ash.Changeset.for_create(:create, %{
-          name: "Plasma Rifle",
-          range: "24\"",
-          shot: 3,
-          damage: 2,
-          traits: "Energy, Precise",
-          crew_member_id: crew_member.id
-        })
+        |> Ash.Changeset.for_create(
+          :create,
+          %{
+            name: "Plasma Rifle",
+            range: "24\"",
+            shot: 3,
+            damage: 2,
+            traits: "Energy, Precise",
+            crew_member_id: crew_member.id
+          },
+          actor: actor
+        )
         |> Ash.create!()
 
       assert weapon.name == "Plasma Rifle"
@@ -203,39 +210,47 @@ defmodule FiveApps.CampaignsTest do
     end
 
     test "crew member can have multiple weapons" do
-      campaign = generate(campaign())
+      actor = generate(user())
+      campaign = generate(campaign(actor: actor))
 
       {:ok, crew_member} =
-        Campaigns.create_crew_member(%{
-          name: "Test Crew Member",
-          species_name: "Human",
-          campaign_id: campaign.id
-        })
+        Campaigns.create_crew_member(
+          %{name: "Test Crew Member", species_name: "Human", campaign_id: campaign.id},
+          actor: actor
+        )
 
       FiveApps.Campaigns.Weapon
-      |> Ash.Changeset.for_create(:create, %{
-        name: "Pistol",
-        range: "12\"",
-        shot: 2,
-        damage: 1,
-        crew_member_id: crew_member.id
-      })
+      |> Ash.Changeset.for_create(
+        :create,
+        %{
+          name: "Pistol",
+          range: "12\"",
+          shot: 2,
+          damage: 1,
+          crew_member_id: crew_member.id
+        },
+        actor: actor
+      )
       |> Ash.create!()
 
       FiveApps.Campaigns.Weapon
-      |> Ash.Changeset.for_create(:create, %{
-        name: "Knife",
-        range: "Melee",
-        shot: 1,
-        damage: 1,
-        traits: "Melee",
-        crew_member_id: crew_member.id
-      })
+      |> Ash.Changeset.for_create(
+        :create,
+        %{
+          name: "Knife",
+          range: "Melee",
+          shot: 1,
+          damage: 1,
+          traits: "Melee",
+          crew_member_id: crew_member.id
+        },
+        actor: actor
+      )
       |> Ash.create!()
 
       crew_member_with_weapons =
         FiveApps.Campaigns.CrewMember
-        |> Ash.get!(crew_member.id, load: [:weapons])
+        |> Ash.get!(crew_member.id, actor: actor, load: [:weapons])
 
       assert length(crew_member_with_weapons.weapons) == 2
       weapon_names = Enum.map(crew_member_with_weapons.weapons, & &1.name)
@@ -265,7 +280,7 @@ defmodule FiveApps.CampaignsTest do
 
       {:ok, _} = Campaigns.update_crew_member(first, %{notes: "edited"}, actor: actor)
 
-      loaded = Campaigns.get_campaign!(campaign.id, load: [:crew_members])
+      loaded = Campaigns.get_campaign!(campaign.id, actor: actor, load: [:crew_members])
       assert Enum.map(loaded.crew_members, & &1.name) == ["Alpha", "Bravo", "Charlie"]
     end
 
@@ -283,7 +298,7 @@ defmodule FiveApps.CampaignsTest do
 
       {:ok, _} = Campaigns.update_world(first, %{traits: "Arid"}, actor: actor)
 
-      loaded = Campaigns.get_campaign!(campaign.id, load: [:worlds])
+      loaded = Campaigns.get_campaign!(campaign.id, actor: actor, load: [:worlds])
       assert Enum.map(loaded.worlds, & &1.name) == ["Dustfall", "Verdance", "Hollow"]
     end
   end

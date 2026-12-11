@@ -6,7 +6,8 @@ defmodule FiveApps.Campaigns.LocalRival do
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
   postgres do
     table "local_rivals"
@@ -26,6 +27,16 @@ defmodule FiveApps.Campaigns.LocalRival do
     end
 
     destroy :destroy do
+    end
+  end
+
+  policies do
+    policy action_type(:create) do
+      authorize_if {FiveApps.Campaigns.Checks.ActorOwnsParent, attribute: :world_id}
+    end
+
+    policy action_type([:read, :update, :destroy]) do
+      authorize_if relates_to_actor_via([:world, :campaign, :owner])
     end
   end
 

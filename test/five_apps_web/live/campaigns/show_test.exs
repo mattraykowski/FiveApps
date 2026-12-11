@@ -55,7 +55,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
         Campaigns.create_campaign(%{name: "Test Campaign"}, actor: user)
 
       campaign =
-        Campaigns.get_campaign!(campaign.id, load: [:ship, :stash, crew_members: [:weapons]])
+        Campaigns.get_campaign!(campaign.id,
+          actor: user,
+          load: [:ship, :stash, crew_members: [:weapons]]
+        )
 
       {:ok, crew_member} =
         Campaigns.create_crew_member(
@@ -131,7 +134,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       |> element("form[phx-submit='save_edit_crew_member']")
       |> render_submit(%{form: %{is_kia: "true"}})
 
-      updated_crew_member = Campaigns.get_crew_member!(crew_member.id)
+      updated_crew_member = Campaigns.get_crew_member!(crew_member.id, authorize?: false)
       assert updated_crew_member.is_kia == true
     end
 
@@ -155,7 +158,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       |> element("form[phx-submit='save_edit_crew_member']")
       |> render_submit(%{form: %{is_sick_bay: "true"}})
 
-      updated_crew_member = Campaigns.get_crew_member!(crew_member.id)
+      updated_crew_member = Campaigns.get_crew_member!(crew_member.id, authorize?: false)
       assert updated_crew_member.is_sick_bay == true
     end
 
@@ -179,7 +182,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       |> element("form[phx-submit='save_edit_crew_member']")
       |> render_submit(%{form: %{is_kia: "true", is_sick_bay: "true"}})
 
-      updated_crew_member = Campaigns.get_crew_member!(crew_member.id)
+      updated_crew_member = Campaigns.get_crew_member!(crew_member.id, authorize?: false)
       assert updated_crew_member.is_kia == true
       assert updated_crew_member.is_sick_bay == true
     end
@@ -197,7 +200,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
         Campaigns.create_campaign(%{name: "Test Campaign"}, actor: user)
 
       campaign =
-        Campaigns.get_campaign!(campaign.id, load: [:ship, :stash, crew_members: [:weapons]])
+        Campaigns.get_campaign!(campaign.id,
+          actor: user,
+          load: [:ship, :stash, crew_members: [:weapons]]
+        )
 
       {:ok, crew_member} =
         Campaigns.create_crew_member(
@@ -224,7 +230,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
 
       # Reload campaign with updated crew members
       campaign =
-        Campaigns.get_campaign!(campaign.id, load: [:ship, :stash, crew_members: [:weapons]])
+        Campaigns.get_campaign!(campaign.id,
+          actor: user,
+          load: [:ship, :stash, crew_members: [:weapons]]
+        )
 
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
@@ -251,7 +260,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
 
       # Reload campaign with updated crew members
       campaign =
-        Campaigns.get_campaign!(campaign.id, load: [:ship, :stash, crew_members: [:weapons]])
+        Campaigns.get_campaign!(campaign.id,
+          actor: user,
+          load: [:ship, :stash, crew_members: [:weapons]]
+        )
 
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
@@ -291,7 +303,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
 
       # Reload campaign with updated crew members
       campaign =
-        Campaigns.get_campaign!(campaign.id, load: [:ship, :stash, crew_members: [:weapons]])
+        Campaigns.get_campaign!(campaign.id,
+          actor: user,
+          load: [:ship, :stash, crew_members: [:weapons]]
+        )
 
       {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}")
 
@@ -320,7 +335,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
         Campaigns.create_campaign(%{name: "Test Campaign"}, actor: user)
 
       campaign =
-        Campaigns.get_campaign!(campaign.id, load: [:ship, :stash, crew_members: [:weapons]])
+        Campaigns.get_campaign!(campaign.id,
+          actor: user,
+          load: [:ship, :stash, crew_members: [:weapons]]
+        )
 
       # Create crew members with different statuses
       {:ok, active_crew} =
@@ -360,7 +378,10 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
 
       # Reload campaign with all crew members
       campaign =
-        Campaigns.get_campaign!(campaign.id, load: [:ship, :stash, crew_members: [:weapons]])
+        Campaigns.get_campaign!(campaign.id,
+          actor: user,
+          load: [:ship, :stash, crew_members: [:weapons]]
+        )
 
       %{
         conn: conn,
@@ -524,22 +545,6 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     end
   end
 
-  # Helper function to log in user
-  defp log_in_user(conn, user) do
-    # Use AshAuthentication to generate a valid token
-    {:ok, %{__metadata__: %{token: token}}} =
-      FiveApps.Accounts.User
-      |> Ash.Query.for_read(:sign_in_with_password, %{
-        email: user.email,
-        password: "password"
-      })
-      |> Ash.read_one()
-
-    conn
-    |> Phoenix.ConnTest.init_test_session(%{})
-    |> Plug.Conn.put_session(:user_token, token)
-  end
-
   describe "editing crew member species" do
     setup %{conn: conn} do
       species = seed_species()
@@ -596,7 +601,7 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
         |> element("form[phx-submit='save_edit_crew_member']")
         |> render_submit(%{form: %{species_id: ctx.bot.id}})
 
-      updated = Campaigns.get_crew_member!(ctx.crew_member.id)
+      updated = Campaigns.get_crew_member!(ctx.crew_member.id, authorize?: false)
       assert updated.species_id == ctx.bot.id
       assert updated.species_subtype_id == nil
       assert html =~ ~r{Species:</span>\s*Bot\s*</p>}
@@ -611,7 +616,9 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
         |> render_submit(%{form: %{species_id: ctx.primary_alien.id, species_subtype_id: ""}})
 
       assert html =~ "is required for Primary Alien"
-      assert Campaigns.get_crew_member!(ctx.crew_member.id).species_subtype_id != nil
+
+      assert Campaigns.get_crew_member!(ctx.crew_member.id, authorize?: false).species_subtype_id !=
+               nil
     end
   end
 

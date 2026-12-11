@@ -7,7 +7,8 @@ defmodule FiveApps.Campaigns.CrewMember do
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
     extensions: [AshJsonApi.Resource],
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
   postgres do
     table "crew_members"
@@ -71,6 +72,16 @@ defmodule FiveApps.Campaigns.CrewMember do
       accept [:id]
 
       change cascade_destroy(:weapons, action: :destroy, after_action?: false)
+    end
+  end
+
+  policies do
+    policy action_type(:create) do
+      authorize_if {FiveApps.Campaigns.Checks.ActorOwnsParent, attribute: :campaign_id}
+    end
+
+    policy action_type([:read, :update, :destroy]) do
+      authorize_if relates_to_actor_via([:campaign, :owner])
     end
   end
 

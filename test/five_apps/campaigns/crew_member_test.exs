@@ -65,8 +65,8 @@ defmodule FiveApps.Campaigns.CrewMemberTest do
         Campaigns.update_crew_member(crew_b, %{is_leader: true}, actor: user)
 
       # Verify only crew_b is leader
-      reloaded_a = Campaigns.get_crew_member!(crew_a.id)
-      reloaded_b = Campaigns.get_crew_member!(crew_b.id)
+      reloaded_a = Campaigns.get_crew_member!(crew_a.id, actor: user)
+      reloaded_b = Campaigns.get_crew_member!(crew_b.id, actor: user)
 
       assert reloaded_a.is_leader == false
       assert reloaded_b.is_leader == true

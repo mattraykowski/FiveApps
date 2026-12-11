@@ -7,7 +7,8 @@ defmodule FiveApps.Campaigns.Campaign do
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
     extensions: [AshJsonApi.Resource],
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
   postgres do
     table "campaigns"
@@ -59,13 +60,25 @@ defmodule FiveApps.Campaigns.Campaign do
     destroy :destroy do
       accept [:id, :name]
 
+      change cascade_destroy(:crew_members, action: :destroy, after_action?: false)
+      change cascade_destroy(:worlds, action: :destroy, after_action?: false)
       change cascade_destroy(:stash, action: :destroy, after_action?: false)
       change cascade_destroy(:ship, action: :destroy, after_action?: false)
     end
   end
 
+  policies do
+    policy action_type(:create) do
+      authorize_if actor_present()
+    end
+
+    policy action_type([:read, :update, :destroy]) do
+      authorize_if relates_to_actor_via(:owner)
+    end
+  end
+
   changes do
-    change relate_actor(:owner, allow_nil?: true), on: [:create]
+    change relate_actor(:owner), on: [:create]
   end
 
   attributes do

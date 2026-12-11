@@ -140,7 +140,13 @@ Ash.get!(Campaign, id) |> Ash.load!([:ship, :stash])
 ```
 
 ### Authentication
-- Campaigns are owned by users via `relate_actor(:owner)` change on create
+- Campaigns are owned by users via `relate_actor(:owner)` change on create (an actor is required)
+- Campaign resources use `Ash.Policy.Authorizer`: a campaign and everything in it (ship,
+  stash, crew, weapons, worlds, patrons, rivals) is readable and writable only by the
+  campaign's owner. Reads filter through the owner path; creates check the parent with
+  `FiveApps.Campaigns.Checks.ActorOwnsParent`. Always pass `actor: current_user` to domain
+  calls, and to changes that query other records (see `EnsureSingleLeader`). Species
+  reference data has no policies
 - API endpoints support both bearer tokens and API keys
 - MCP endpoint requires API key authentication
 - Use `authorize?: false` only for administrative operations in tests
