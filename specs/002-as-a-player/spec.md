@@ -2,7 +2,7 @@
 
 **Feature Branch**: `002-as-a-player`
 **Created**: 2025-11-11
-**Status**: Draft
+**Status**: Implemented (PR #2)
 **Input**: User description: "As a player I want to be able to flag Crew Members in a Campaign as being KIA (killed in action) or In Sick Bay when editing a specific Crew Member. I want to be able to see these conditions as badges on the top of their Crew Member card and to be able to filter the Campaign's Crew Member list by these two conditions so that I can easily manage the status of my Crew Members."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -58,7 +58,7 @@ As a player with a large crew roster, I need to filter the crew list to show or 
 4. **Given** I am viewing the crew roster with the "Show Sick Bay" filter enabled, **When** I toggle the filter off, **Then** Sick Bay crew members are hidden from the list
 5. **Given** both filters are disabled, **When** I view the crew roster, **Then** I see only crew members who are neither KIA nor In Sick Bay
 6. **Given** both filters are enabled, **When** I view the crew roster, **Then** I see all crew members regardless of status
-7. **Given** I have applied filters, **When** I navigate away and return to the crew roster, **Then** my filter preferences are preserved
+7. **Given** I have applied filters, **When** I switch to another campaign tab and return to the crew roster, **Then** my filter preferences are preserved
 
 ---
 
@@ -66,8 +66,8 @@ As a player with a large crew roster, I need to filter the crew list to show or 
 
 - What happens when a crew member is marked as both KIA and In Sick Bay simultaneously? Does one take precedence, or are both statuses shown?
 - How does the system handle crew members with KIA status when the player needs to edit other attributes (e.g., should dead characters be editable)?
-- What happens if all crew members are marked as KIA or In Sick Bay? Does the roster show an empty state or a warning message?
-- How are filter states preserved when navigating between different tabs in the campaign view?
+- What happens if all crew members are marked as KIA or In Sick Bay? The roster shows an empty state: "No crew members match the current filters."
+- How are filter states preserved when navigating between different tabs in the campaign view? They are kept in the campaign page's LiveView state; tab changes patch the URL (`?tab=`) without remounting.
 - What happens when a player toggles filters rapidly while the crew list is still loading?
 
 ## Requirements *(mandatory)*
@@ -87,7 +87,7 @@ As a player with a large crew roster, I need to filter the crew list to show or 
 - **FR-011**: System MUST show crew members with KIA status when the KIA filter is enabled
 - **FR-012**: System MUST show crew members with Sick Bay status when the Sick Bay filter is enabled
 - **FR-013**: System MUST persist crew member status flags (KIA and Sick Bay) when saved
-- **FR-014**: System MUST persist filter preferences across page navigation within the same session
+- **FR-014**: System MUST keep filter preferences while the player switches between campaign tabs. Leaving the campaign page or reloading it resets them to the defaults
 - **FR-015**: System MUST support crew members having both KIA and Sick Bay status simultaneously
 - **FR-016**: System MUST display both badges when a crew member has both KIA and Sick Bay status
 
@@ -116,7 +116,7 @@ As a player with a large crew roster, I need to filter the crew list to show or 
 - Players will primarily use these status flags during or immediately after game sessions to record events
 - KIA and Sick Bay are distinct states that can coexist (a crew member can be both)
 - Filter states are session-based and don't need to persist across browser sessions
-- The default view should show all crew members (both filters enabled by default)
+- The default view hides KIA crew members and shows everyone else (Sick Bay filter enabled, KIA filter disabled), so the roster opens on crew who can still play
 - Status badges should be positioned prominently on crew member cards for easy scanning
 
 ### Constraints
@@ -140,3 +140,12 @@ As a player with a large crew roster, I need to filter the crew list to show or 
 - Export or reporting features for crew member status
 - Mobile-specific optimizations for filter controls
 - Bulk status update operations (marking multiple crew members at once)
+
+## Implementation Notes
+
+How the shipped app meets this spec:
+
+- **Setting statuses (US1):** the Edit Crew Member dialog has a Status section with **Crew Leader**, **Sick Bay** and **KIA (Killed In Action)** checkboxes.
+- **Badges (US2):** crew cards show **KIA** and **Sick Bay** status badges (`role="status"`). Sick Bay cards get an error border; KIA cards are dashed with a struck-through name. The Overview tab's crew manifest shows the same badges.
+- **Filters (US3):** the crew roster header has **Sick Bay (n)** and **KIA (n)** filter chips with counts (`aria-pressed` reflects state). Defaults: Sick Bay shown, KIA hidden. A crew member with both statuses is hidden whenever either of its filters is off.
+- **Filter persistence:** kept across campaign tabs (covered by the T049 test); reset on a fresh page load.

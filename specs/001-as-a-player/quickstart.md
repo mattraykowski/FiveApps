@@ -1,5 +1,7 @@
 # Quickstart Guide: Crew Member Leader Assignment
 
+> **Implementation status:** implemented. Leadership is set and cleared with the **Crew Leader** checkbox in the Edit Crew Member dialog. The on-card leader toggle from the original plan shipped in PR #1 and was replaced by the checkbox in PR #2. This guide describes the original toggle-based plan.
+
 **Feature**: 001-as-a-player
 **Branch**: `001-as-a-player`
 **Date**: 2025-10-16

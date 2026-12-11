@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-as-a-player`
 **Created**: 2025-10-16
-**Status**: Draft
+**Status**: Implemented (PR #1; leader control moved to the edit dialog in PR #2)
 **Input**: User description: "As a player I want to be able to set a specific Crew Member as a leader but only one Crew Member at a time can be a leader so that I know which Crew Member is the leader when playing a game turn."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -97,3 +97,12 @@ As a player, I want to remove the leader designation from my current leader with
 - **SC-003**: The system enforces the one-leader-per-campaign rule 100% of the time, with zero data integrity violations
 - **SC-004**: Players can identify the current leader within 2 seconds of viewing the crew roster
 - **SC-005**: 95% of players successfully designate a leader on their first attempt without errors or confusion
+
+## Implementation Notes
+
+How the shipped app meets this spec:
+
+- **Designating and removing a leader (US1, US3):** Leadership is set and cleared with the **Crew Leader** checkbox in the Edit Crew Member dialog. The on-card leader toggle from the original plan shipped in PR #1 and was replaced by the checkbox in PR #2. Saving a crew member as leader clears the flag on every other crew member in the campaign (`FiveApps.Campaigns.Changes.EnsureSingleLeader`, run with the acting user).
+- **Leader indicator (US2):** leaders get a **Leader** status badge with a star icon and a primary-bordered, chamfered card on the crew roster, and the same badge in the Overview tab's crew manifest. There is no separate crew member detail page; the edit dialog shows the checkbox state.
+- **Deleted leader (edge case, FR-006):** the leader flag lives on the crew member record, so deleting the leader leaves the campaign with no leader.
+- **Other campaigns (FR-005):** campaign policies only let the owner change crew in their own campaigns, and the single-leader rule is scoped to the crew member's campaign.

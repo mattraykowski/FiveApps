@@ -7,6 +7,8 @@
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
+**Implementation status**: All tasks were completed in PR #1. Tasks marked *superseded* built the on-card leader toggle (`toggle_leader` event, "Leader updated" flash, toggle accessibility checks). PR #2 replaced it with the **Crew Leader** checkbox in the Edit Crew Member dialog, with LiveView tests rewritten against the edit form. See the spec's Implementation Notes.
+
 **Difficulty Scale**: Fibonacci sequence (1, 2, 3, 5, 8, 13, 21) where:
 - **1**: Trivial (copy/paste, simple config)
 - **2**: Simple (single function, basic logic)
@@ -32,9 +34,9 @@
 
 **Purpose**: Project initialization and verification
 
-- [ ] T001 Verify all existing tests pass with `mix test` (Difficulty: 1)
-- [ ] T002 Verify database is up to date with `mix ash.migrate` (Difficulty: 1)
-- [ ] T003 [P] Verify code formatting with `mix format --check-formatted` (Difficulty: 1)
+- [x] T001 Verify all existing tests pass with `mix test` (Difficulty: 1)
+- [x] T002 Verify database is up to date with `mix ash.migrate` (Difficulty: 1)
+- [x] T003 [P] Verify code formatting with `mix format --check-formatted` (Difficulty: 1)
 
 **Checkpoint**: Development environment verified and ready
 
@@ -46,8 +48,8 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Verify domain code interface `update_crew_member/3` exists in lib/five_apps/campaigns.ex (Difficulty: 2)
-- [ ] T005 Verify domain code interface `get_crew_member!/2` exists in lib/five_apps/campaigns.ex (Difficulty: 2)
+- [x] T004 Verify domain code interface `update_crew_member/3` exists in lib/five_apps/campaigns.ex (Difficulty: 2)
+- [x] T005 Verify domain code interface `get_crew_member!/2` exists in lib/five_apps/campaigns.ex (Difficulty: 2)
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -63,43 +65,43 @@
 
 **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T006 [P] [US1] Write test for is_leader attribute defaults to false in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
-- [ ] T007 [P] [US1] Write test for is_leader can be set to true in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
-- [ ] T008 [P] [US1] Write test for one-leader-per-campaign constraint in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 3)
-- [ ] T009 [P] [US1] Write test for removing leader designation in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
-- [ ] T010 [US1] Run tests - verify all US1 tests FAIL with expected errors (Difficulty: 1)
+- [x] T006 [P] [US1] Write test for is_leader attribute defaults to false in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
+- [x] T007 [P] [US1] Write test for is_leader can be set to true in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
+- [x] T008 [P] [US1] Write test for one-leader-per-campaign constraint in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 3)
+- [x] T009 [P] [US1] Write test for removing leader designation in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
+- [x] T010 [US1] Run tests - verify all US1 tests FAIL with expected errors (Difficulty: 1)
 
 ### Implementation for User Story 1 (GREEN PHASE)
 
 **Resource Layer Changes**:
 
-- [ ] T011 [US1] Add is_leader boolean attribute to CrewMember resource in lib/five_apps/campaigns/crew_member.ex (Difficulty: 3)
-- [ ] T012 [US1] Add :is_leader to accepted attributes in update action in lib/five_apps/campaigns/crew_member.ex (Difficulty: 2)
-- [ ] T013 [US1] Generate and run dev migration with `mix ash.codegen --dev` (Difficulty: 2)
-- [ ] T014 [US1] Run tests - verify T006-T007 now pass, T008 still fails (Difficulty: 1)
+- [x] T011 [US1] Add is_leader boolean attribute to CrewMember resource in lib/five_apps/campaigns/crew_member.ex (Difficulty: 3)
+- [x] T012 [US1] Add :is_leader to accepted attributes in update action in lib/five_apps/campaigns/crew_member.ex (Difficulty: 2)
+- [x] T013 [US1] Generate and run dev migration with `mix ash.codegen --dev` (Difficulty: 2)
+- [x] T014 [US1] Run tests - verify T006-T007 now pass, T008 still fails (Difficulty: 1)
 
 **Business Logic Layer**:
 
-- [ ] T015 [US1] Create EnsureSingleLeader change module in lib/five_apps/campaigns/changes/ensure_single_leader.ex (Difficulty: 8)
-- [ ] T016 [US1] Add EnsureSingleLeader change to update action in lib/five_apps/campaigns/crew_member.ex (Difficulty: 2)
-- [ ] T017 [US1] Run tests - verify all US1 resource tests now pass (Difficulty: 1)
+- [x] T015 [US1] Create EnsureSingleLeader change module in lib/five_apps/campaigns/changes/ensure_single_leader.ex (Difficulty: 8)
+- [x] T016 [US1] Add EnsureSingleLeader change to update action in lib/five_apps/campaigns/crew_member.ex (Difficulty: 2)
+- [x] T017 [US1] Run tests - verify all US1 resource tests now pass (Difficulty: 1)
 
 **LiveView Layer Changes**:
 
-- [ ] T018 [P] [US1] Write LiveView test for toggle click sets leader in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 5)
-- [ ] T019 [P] [US1] Write LiveView test for toggle shows success flash in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 3)
-- [ ] T020 [US1] Run tests - verify US1 LiveView tests FAIL (Difficulty: 1)
-- [ ] T021 [US1] Add toggle component to crew member card in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 5)
-- [ ] T022 [US1] Move class badge next to crew member name in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 2)
-- [ ] T023 [US1] Add toggle_leader event handler in lib/five_apps_web/live/campaigns/show.ex (Difficulty: 5)
-- [ ] T024 [US1] Run tests - verify all US1 tests now pass (Difficulty: 1)
+- [x] T018 [P] [US1] Write LiveView test for toggle click sets leader in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 5) — *superseded, see Implementation status*
+- [x] T019 [P] [US1] Write LiveView test for toggle shows success flash in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 3) — *superseded, see Implementation status*
+- [x] T020 [US1] Run tests - verify US1 LiveView tests FAIL (Difficulty: 1)
+- [x] T021 [US1] Add toggle component to crew member card in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 5) — *superseded, see Implementation status*
+- [x] T022 [US1] Move class badge next to crew member name in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 2) — *superseded, see Implementation status*
+- [x] T023 [US1] Add toggle_leader event handler in lib/five_apps_web/live/campaigns/show.ex (Difficulty: 5) — *superseded, see Implementation status*
+- [x] T024 [US1] Run tests - verify all US1 tests now pass (Difficulty: 1)
 
 **Manual Testing**:
 
-- [ ] T025 [US1] Manual test: Start dev server and verify toggle appears on crew cards (Difficulty: 2)
-- [ ] T026 [US1] Manual test: Click toggle on first crew member, verify it activates (Difficulty: 2)
-- [ ] T027 [US1] Manual test: Click toggle on second crew member, verify first deactivates (Difficulty: 3)
-- [ ] T028 [US1] Manual test: Verify flash message shows "Leader updated" (Difficulty: 1)
+- [x] T025 [US1] Manual test: Start dev server and verify toggle appears on crew cards (Difficulty: 2) — *superseded, see Implementation status*
+- [x] T026 [US1] Manual test: Click toggle on first crew member, verify it activates (Difficulty: 2) — *superseded, see Implementation status*
+- [x] T027 [US1] Manual test: Click toggle on second crew member, verify first deactivates (Difficulty: 3) — *superseded, see Implementation status*
+- [x] T028 [US1] Manual test: Verify flash message shows "Leader updated" (Difficulty: 1) — *superseded, see Implementation status*
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently. Players can designate and switch leaders with automatic constraint enforcement.
 
@@ -113,21 +115,21 @@
 
 ### Tests for User Story 2 (TDD - RED PHASE) ⚠️
 
-- [ ] T029 [P] [US2] Write LiveView test for leader shows star icon in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 3)
-- [ ] T030 [P] [US2] Write LiveView test for non-leader has no star icon in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 2)
-- [ ] T031 [US2] Run tests - verify all US2 tests FAIL (Difficulty: 1)
+- [x] T029 [P] [US2] Write LiveView test for leader shows star icon in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 3)
+- [x] T030 [P] [US2] Write LiveView test for non-leader has no star icon in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 2)
+- [x] T031 [US2] Run tests - verify all US2 tests FAIL (Difficulty: 1)
 
 ### Implementation for User Story 2 (GREEN PHASE)
 
-- [ ] T032 [US2] Add conditional star icon next to crew member name when is_leader is true in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 3)
-- [ ] T033 [US2] Style star icon with appropriate Tailwind classes (text-warning, w-5, h-5) in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 2)
-- [ ] T034 [US2] Run tests - verify all US2 tests now pass (Difficulty: 1)
+- [x] T032 [US2] Add conditional star icon next to crew member name when is_leader is true in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 3)
+- [x] T033 [US2] Style star icon with appropriate Tailwind classes (text-warning, w-5, h-5) in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 2)
+- [x] T034 [US2] Run tests - verify all US2 tests now pass (Difficulty: 1)
 
 **Manual Testing**:
 
-- [ ] T035 [US2] Manual test: Designate crew member as leader, verify star icon appears (Difficulty: 2)
-- [ ] T036 [US2] Manual test: Switch leader to different crew member, verify star moves (Difficulty: 2)
-- [ ] T037 [US2] Manual test: Remove leader, verify no star icon shows (Difficulty: 2)
+- [x] T035 [US2] Manual test: Designate crew member as leader, verify star icon appears (Difficulty: 2)
+- [x] T036 [US2] Manual test: Switch leader to different crew member, verify star moves (Difficulty: 2)
+- [x] T037 [US2] Manual test: Remove leader, verify no star icon shows (Difficulty: 2)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently. Visual indicators clearly show leader status.
 
@@ -141,19 +143,19 @@
 
 ### Tests for User Story 3 (TDD - RED PHASE) ⚠️
 
-- [ ] T038 [P] [US3] Write test for toggling leader off sets is_leader to false in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
-- [ ] T039 [P] [US3] Write LiveView test for clicking toggle off removes leader in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 3)
-- [ ] T040 [US3] Run tests - verify US3 tests FAIL or PASS (may already work from US1) (Difficulty: 1)
+- [x] T038 [P] [US3] Write test for toggling leader off sets is_leader to false in test/five_apps/campaigns/crew_member_test.exs (Difficulty: 2)
+- [x] T039 [P] [US3] Write LiveView test for clicking toggle off removes leader in test/five_apps_web/live/campaigns/show_test.exs (Difficulty: 3) — *superseded, see Implementation status*
+- [x] T040 [US3] Run tests - verify US3 tests FAIL or PASS (may already work from US1) (Difficulty: 1)
 
 ### Implementation for User Story 3 (GREEN PHASE)
 
-- [ ] T041 [US3] Verify toggle can be clicked off (set is_leader to false) - implementation likely already complete from T023 (Difficulty: 1)
-- [ ] T042 [US3] Run tests - verify all US3 tests pass (Difficulty: 1)
+- [x] T041 [US3] Verify toggle can be clicked off (set is_leader to false) - implementation likely already complete from T023 (Difficulty: 1) — *superseded, see Implementation status*
+- [x] T042 [US3] Run tests - verify all US3 tests pass (Difficulty: 1)
 
 **Manual Testing**:
 
-- [ ] T043 [US3] Manual test: Set crew member as leader, click toggle off, verify no leader remains (Difficulty: 2)
-- [ ] T044 [US3] Manual test: Remove leader, set new leader, verify system allows it (Difficulty: 2)
+- [x] T043 [US3] Manual test: Set crew member as leader, click toggle off, verify no leader remains (Difficulty: 2) — *superseded, see Implementation status*
+- [x] T044 [US3] Manual test: Remove leader, set new leader, verify system allows it (Difficulty: 2)
 
 **Checkpoint**: All user stories should now be independently functional. Full feature set complete.
 
@@ -165,32 +167,32 @@
 
 **Final Migration**:
 
-- [ ] T045 Squash dev migrations with `mix ash.codegen add_leader_to_crew_members` (Difficulty: 3)
-- [ ] T046 Verify generated migration has proper up and down functions in priv/repo/migrations/ (Difficulty: 2)
-- [ ] T047 Test migration rollback with `mix ecto.rollback` (Difficulty: 2)
-- [ ] T048 Re-run migration with `mix ecto.migrate` (Difficulty: 1)
+- [x] T045 Squash dev migrations with `mix ash.codegen add_leader_to_crew_members` (Difficulty: 3)
+- [x] T046 Verify generated migration has proper up and down functions in priv/repo/migrations/ (Difficulty: 2)
+- [x] T047 Test migration rollback with `mix ecto.rollback` (Difficulty: 2)
+- [x] T048 Re-run migration with `mix ecto.migrate` (Difficulty: 1)
 
 **Code Quality**:
 
-- [ ] T049 [P] Run `mix format` on all modified files (Difficulty: 1)
-- [ ] T050 [P] Run `mix credo --strict` and resolve any issues (Difficulty: 3)
-- [ ] T051 [P] Verify all tests pass with `mix test` (Difficulty: 1)
+- [x] T049 [P] Run `mix format` on all modified files (Difficulty: 1)
+- [x] T050 [P] Run `mix credo --strict` and resolve any issues (Difficulty: 3)
+- [x] T051 [P] Verify all tests pass with `mix test` (Difficulty: 1)
 
 **Accessibility & UX**:
 
-- [ ] T052 [P] Verify toggle has proper aria-label in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 1)
-- [ ] T053 [P] Test keyboard navigation (Tab to toggle, Space/Enter to activate) (Difficulty: 2)
-- [ ] T054 [P] Verify responsive layout on tablet viewport (768px) (Difficulty: 2)
+- [x] T052 [P] Verify toggle has proper aria-label in lib/five_apps_web/live/campaigns/show.html.heex (Difficulty: 1) — *superseded, see Implementation status*
+- [x] T053 [P] Test keyboard navigation (Tab to toggle, Space/Enter to activate) (Difficulty: 2) — *superseded, see Implementation status*
+- [x] T054 [P] Verify responsive layout on tablet viewport (768px) (Difficulty: 2)
 
 **Edge Case Testing**:
 
-- [ ] T055 Manual test: Delete current leader crew member, verify no error and no leader remains (Difficulty: 3)
-- [ ] T056 Manual test: Rapid toggle clicks on different crew members, verify consistent final state (Difficulty: 3)
-- [ ] T057 Manual test: Toggle same crew member twice (on then off), verify idempotent behavior (Difficulty: 2)
+- [x] T055 Manual test: Delete current leader crew member, verify no error and no leader remains (Difficulty: 3)
+- [x] T056 Manual test: Rapid toggle clicks on different crew members, verify consistent final state (Difficulty: 3) — *superseded, see Implementation status*
+- [x] T057 Manual test: Toggle same crew member twice (on then off), verify idempotent behavior (Difficulty: 2) — *superseded, see Implementation status*
 
 **Documentation**:
 
-- [ ] T058 [P] Update CLAUDE.md with leader designation feature notes if needed (Difficulty: 2)
+- [x] T058 [P] Update CLAUDE.md with leader designation feature notes if needed (Difficulty: 2)
 
 ---
 

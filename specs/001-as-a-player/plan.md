@@ -3,6 +3,8 @@
 **Branch**: `001-as-a-player` | **Date**: 2025-10-16 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `/specs/001-as-a-player/spec.md`
 
+> **Implementation status:** implemented. Leadership is set and cleared with the **Crew Leader** checkbox in the Edit Crew Member dialog. The on-card leader toggle from the original plan shipped in PR #1 and was replaced by the checkbox in PR #2. References below to the toggle control, `toggle_leader` and the "Leader updated" flash describe the original plan.
+
 **Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary

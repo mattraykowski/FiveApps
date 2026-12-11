@@ -424,7 +424,7 @@ end
 socket =
   socket
   |> assign(:active_tab, "general")
-  |> assign(:show_kia, true)      # Default: show KIA members
+  |> assign(:show_kia, false)     # Default: hide KIA members (as shipped)
   |> assign(:show_sick_bay, true) # Default: show sick bay members
   # ... rest unchanged
 ```
