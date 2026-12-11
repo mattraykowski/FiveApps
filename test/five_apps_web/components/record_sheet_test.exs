@@ -174,6 +174,23 @@ defmodule FiveAppsWeb.Components.RecordSheetTest do
     end
   end
 
+  describe "icon_button/1" do
+    test "is a labelled square button; danger hovers in error" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.icon_button icon="hero-trash" label="Delete Kestrel IV" danger phx-click="x" />
+        """)
+
+      assert html =~ ~s(aria-label="Delete Kestrel IV")
+      assert html =~ ~s(type="button")
+      assert html =~ "hero-trash"
+      assert html =~ "hover:border-error"
+      assert html =~ ~s(phx-click="x")
+    end
+  end
+
   describe "page_header/1" do
     test "renders title, subtitle and actions above a rule" do
       assigns = %{}

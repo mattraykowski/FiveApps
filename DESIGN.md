@@ -292,6 +292,7 @@ How the app's data should render. Use these mappings everywhere for consistency.
 | World `license_requirement: :yes` | – | LICENSE REQUIRED: `primary-container` badge |
 | World `license_requirement: :yes_and_obtained` | – | PERMIT HELD: `success-container` badge |
 | World `invading_force` / `war_progress` set | Nested "Invasion Status" item with 1px `error` border | INVADED: `error-container` |
+| World | One sheet panel per world. No chamfer: a campaign can list several worlds, and the chamfer is reserved for a page's single hero panel | – |
 | Local rival | Nested item; `rival_type` as the `headline-sm` title, notes as body | – (the app doesn't track threat level yet; the Stitch HIGH THREAT / MODERATE badges are for later) |
 | Local patron | Nested item; name in `secondary` `headline-sm`, benefit as body | – |
 | Campaign status `:creating` | – | CREATING: `primary-container` |
@@ -398,6 +399,7 @@ imported into every LiveView and component. It covers the patterns DaisyUI lacks
 | `<.status_badge>` | Badges from section 7: `:leader`, `:sick_bay`, `:kia`, `:ready`, `:creating`, `:active`, `:abandoned`, `:no_license`, `:license_required`, `:permit_held`, `:invaded`; optional `label` override |
 | `<.page_header>` | Title, `:subtitle` summary line, `:actions`, bottom rule |
 | `<.filter_chip>` | Toggle chip with `count`, `active` (sets `aria-pressed`) and hover `tone` |
+| `<.icon_button>` | Square bordered icon button; `label` (required) is its accessible name and tooltip; `danger` hovers in error; `size="sm"` for table rows |
 
 `<.empty_state>` renders the dashed placeholder for an empty list or a filter with no
 matches.
@@ -421,6 +423,7 @@ Domain components are built on top of these, one module per area:
 
 | Module | Components / helpers |
 |---|---|
+| `FiveAppsWeb.Components.Worlds` (`components/worlds.ex`) | `<.world_sheet>`: license and invasion badges, trait boxes, notes, error-bordered invasion block, patron and rival entries; `trait_list/1` (splits the free-text traits on commas and newlines), `license_status/1`, `worlds_summary/1` |
 | `FiveAppsWeb.Components.Crew` (`components/crew.ex`) | `<.crew_card>` (section 7 treatments, stat grid, details, weapons), `<.weapons_table>`; `species_label/1`, `modifier/1` (`+1`), `range_label/1` (`24"`), `crew_counts/1`, `crew_summary/1` |
 
 ### App shell

@@ -148,204 +148,20 @@
     <% end %>
   <% end %>
   <%= if @active_tab == "worlds" do %>
-    <div>
-      <div class="flex mb-4 items-center">
-        <h1 class="flex-auto text-xl font-bold">Worlds</h1>
+    <.page_header title="Worlds">
+      <:subtitle>{worlds_summary(@campaign.worlds)}</:subtitle>
+      <:actions>
         <.button color="primary" phx-click="open_world_modal">
-          <.icon name="hero-plus" class="w-5 h-5" /> Add World
+          <.icon name="hero-globe-alt" class="size-[18px]" /> Add World
         </.button>
-      </div>
+      </:actions>
+    </.page_header>
 
-      <%= if Enum.empty?(@campaign.worlds) do %>
-        <div class="alert alert-info">
-          <.icon name="hero-information-circle" class="w-6 h-6" />
-          <span>
-            No worlds logged yet. Add your first world to start tracking your encounters!
-          </span>
-        </div>
-      <% else %>
-        <div class="grid grid-cols-1 gap-4 mb-4">
-          <%= for world <- @campaign.worlds do %>
-            <div class="bg-base-200 p-4 rounded-lg">
-              <div class="flex justify-between items-start mb-2">
-                <div class="flex gap-2 items-center">
-                  <h3 class="text-lg font-bold">{world.name}</h3>
-                  <%= case world.license_requirement do %>
-                    <% :no -> %>
-                      <.badge color="neutral">No License</.badge>
-                    <% :yes -> %>
-                      <.badge color="warning">License Required</.badge>
-                    <% :yes_and_obtained -> %>
-                      <.badge color="success">License Obtained</.badge>
-                  <% end %>
-                </div>
-                <div class="flex gap-2 items-center">
-                  <.button
-                    color="info"
-                    size="sm"
-                    phx-click="open_edit_world_modal"
-                    phx-value-world_id={world.id}
-                    aria-label="Edit world"
-                  >
-                    <.icon name="hero-pencil" class="w-4 h-4" />
-                  </.button>
-                  <.button
-                    color="error"
-                    size="sm"
-                    phx-click="open_delete_world_modal"
-                    phx-value-world_id={world.id}
-                    aria-label="Delete world"
-                  >
-                    <.icon name="hero-trash" class="w-4 h-4" />
-                  </.button>
-                </div>
-              </div>
+    <.empty_state :if={@campaign.worlds == []}>
+      No worlds logged yet. Add your first world to start tracking your encounters!
+    </.empty_state>
 
-              <%= if world.traits do %>
-                <p class="text-sm text-base-content/70 mb-2">
-                  <span class="font-semibold">Traits:</span> {world.traits}
-                </p>
-              <% end %>
-
-              <%= if world.invading_force || world.war_progress do %>
-                <div class="bg-base-300/50 p-2 rounded mb-2">
-                  <p class="text-sm font-semibold text-warning mb-1">Invasion Status</p>
-                  <%= if world.invading_force do %>
-                    <p class="text-sm">
-                      <span class="font-semibold">Invading Force:</span> {world.invading_force}
-                    </p>
-                  <% end %>
-                  <%= if world.war_progress do %>
-                    <p class="text-sm">
-                      <span class="font-semibold">War Progress:</span> {world.war_progress}
-                    </p>
-                  <% end %>
-                </div>
-              <% end %>
-
-              <%= if world.notes do %>
-                <div class="mt-2 pt-2 border-t border-base-300">
-                  <p class="text-sm text-base-content/70">{world.notes}</p>
-                </div>
-              <% end %>
-
-              <%!-- Local Patrons and Rivals Side-by-Side --%>
-              <div class="mt-3 pt-3 border-t border-base-300 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <%!-- Local Patrons Section --%>
-                <div>
-                  <div class="flex justify-between items-center mb-2">
-                    <h4 class="text-sm font-semibold">Known Local Patrons</h4>
-                    <.button
-                      color="success"
-                      size="xs"
-                      phx-click="open_patron_modal"
-                      phx-value-world_id={world.id}
-                      aria-label="Add patron"
-                    >
-                      <.icon name="hero-plus" class="w-3 h-3" /> Add Patron
-                    </.button>
-                  </div>
-
-                  <%= if Enum.empty?(world.local_patrons) do %>
-                    <p class="text-xs text-base-content/50 italic">
-                      No known patrons on this world
-                    </p>
-                  <% else %>
-                    <div class="overflow-x-auto">
-                      <table class="table table-xs">
-                        <thead>
-                          <tr>
-                            <th>Name</th>
-                            <th>Benefit</th>
-                            <th class="text-right">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <%= for patron <- world.local_patrons do %>
-                            <tr>
-                              <td class="font-medium">{patron.name}</td>
-                              <td>{patron.benefit || "-"}</td>
-                              <td class="text-right">
-                                <.button
-                                  color="error"
-                                  size="xs"
-                                  phx-click="delete_patron"
-                                  phx-value-patron_id={patron.id}
-                                  phx-value-world_id={world.id}
-                                  data-confirm="Are you sure you want to remove this patron?"
-                                  aria-label="Delete patron"
-                                >
-                                  <.icon name="hero-trash" class="w-3 h-3" />
-                                </.button>
-                              </td>
-                            </tr>
-                          <% end %>
-                        </tbody>
-                      </table>
-                    </div>
-                  <% end %>
-                </div>
-
-                <%!-- Local Rivals Section --%>
-                <div>
-                  <div class="flex justify-between items-center mb-2">
-                    <h4 class="text-sm font-semibold">Known Local Rivals</h4>
-                    <.button
-                      color="warning"
-                      size="xs"
-                      phx-click="open_rival_modal"
-                      phx-value-world_id={world.id}
-                      aria-label="Add rival"
-                    >
-                      <.icon name="hero-plus" class="w-3 h-3" /> Add Rival
-                    </.button>
-                  </div>
-
-                  <%= if Enum.empty?(world.local_rivals) do %>
-                    <p class="text-xs text-base-content/50 italic">
-                      No known rivals on this world
-                    </p>
-                  <% else %>
-                    <div class="overflow-x-auto">
-                      <table class="table table-xs">
-                        <thead>
-                          <tr>
-                            <th>Rival Type</th>
-                            <th>Notes</th>
-                            <th class="text-right">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <%= for rival <- world.local_rivals do %>
-                            <tr>
-                              <td class="font-medium">{rival.rival_type}</td>
-                              <td>{rival.notes || "-"}</td>
-                              <td class="text-right">
-                                <.button
-                                  color="error"
-                                  size="xs"
-                                  phx-click="delete_rival"
-                                  phx-value-rival_id={rival.id}
-                                  phx-value-world_id={world.id}
-                                  data-confirm="Are you sure you want to remove this rival?"
-                                  aria-label="Delete rival"
-                                >
-                                  <.icon name="hero-trash" class="w-3 h-3" />
-                                </.button>
-                              </td>
-                            </tr>
-                          <% end %>
-                        </tbody>
-                      </table>
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
+    <.world_sheet :for={world <- @campaign.worlds} world={world} />
   <% end %>
   <%= if @active_tab == "turns" do %>
     <div>
@@ -542,45 +358,55 @@
     </.simple_form>
   </.dialog>
 
-  <%!-- Add/Edit World Modal --%>
-  <.modal :if={@show_world_modal} id="world-modal" show on_cancel={JS.push("close_world_modal")}>
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">
-        {if @world_to_edit, do: "Edit World", else: "Add World"}
-      </h2>
-      <.simple_form for={@world_form} phx-change="validate_world" phx-submit="save_world">
-        <.input field={@world_form[:name]} type="text" label="Name" required />
+  <%!-- Add/Edit World --%>
+  <.dialog
+    :if={@show_world_modal}
+    id="world-modal"
+    title={if @world_to_edit, do: "Edit World", else: "Add World"}
+    size="lg"
+    on_cancel={JS.push("close_world_modal")}
+  >
+    <.simple_form for={@world_form} phx-change="validate_world" phx-submit="save_world">
+      <.form_section title="World" class="mt-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <.input field={@world_form[:name]} type="text" label="Name" required />
+          <.input
+            field={@world_form[:license_requirement]}
+            type="select"
+            label="License"
+            options={[
+              {"No license", "no"},
+              {"License required", "yes"},
+              {"License required and obtained", "yes_and_obtained"}
+            ]}
+          />
+        </div>
         <.input
           field={@world_form[:traits]}
           type="text"
           label="Traits"
-          placeholder="e.g., Arid, Mining colony"
+          placeholder="e.g., Busy Markets, Dangerous (separate with commas)"
         />
+      </.form_section>
 
-        <.input
-          field={@world_form[:license_requirement]}
-          type="select"
-          label="License Required"
-          options={[{"No", "no"}, {"Yes", "yes"}, {"Yes and Obtained", "yes_and_obtained"}]}
-        />
+      <.form_section title="Invasion Status (Optional)">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <.input
+            field={@world_form[:invading_force]}
+            type="text"
+            label="Invading Force"
+            placeholder="e.g., Converted, Swarm"
+          />
+          <.input
+            field={@world_form[:war_progress]}
+            type="text"
+            label="War Progress"
+            placeholder="e.g., Stage 2 - Contested"
+          />
+        </div>
+      </.form_section>
 
-        <div class="divider">Invasion Status (Optional)</div>
-
-        <.input
-          field={@world_form[:invading_force]}
-          type="text"
-          label="Invading Force"
-          placeholder="e.g., Converted, Swarm"
-        />
-        <.input
-          field={@world_form[:war_progress]}
-          type="text"
-          label="War Progress"
-          placeholder="e.g., Stage 2 - Contested"
-        />
-
-        <div class="divider">Notes</div>
-
+      <.form_section title="Notes">
         <.input
           field={@world_form[:notes]}
           type="textarea"
@@ -588,122 +414,96 @@
           rows="4"
           placeholder="Add detailed notes about this world..."
         />
+      </.form_section>
 
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_world_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Saving...">
-            {if @world_to_edit, do: "Save Changes", else: "Add World"}
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_world_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Saving...">
+          {if @world_to_edit, do: "Save World", else: "Add World"}
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-  <%!-- Delete World Confirmation Modal --%>
-  <.modal
-    :if={@show_delete_world_modal}
+  <%!-- Delete World Confirmation --%>
+  <.dialog
+    :if={@show_delete_world_modal && @world_to_delete}
     id="delete-world-modal"
-    show
+    title="Delete World"
+    tone="danger"
     on_cancel={JS.push("close_delete_world_modal")}
   >
-    <div class="p-6">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="bg-error/10 p-3 rounded-full">
-          <.icon name="hero-exclamation-triangle" class="w-6 h-6 text-error" />
-        </div>
-        <h2 class="text-2xl font-bold">Delete World</h2>
-      </div>
+    <p class="font-body text-body-md text-on-surface">
+      Delete <span class="font-semibold">{@world_to_delete.name}</span>
+      from the log? Its patrons and rivals are deleted with it. This can't be undone.
+    </p>
+    <.dialog_actions>
+      <.button type="button" outline phx-click="close_delete_world_modal">Cancel</.button>
+      <.button type="button" color="error" phx-click="confirm_delete_world">
+        Delete World
+      </.button>
+    </.dialog_actions>
+  </.dialog>
 
-      <%= if @world_to_delete do %>
-        <p class="text-base-content/80 mb-6">
-          Are you sure you want to delete <span class="font-semibold"><%= @world_to_delete.name %></span>?
-          This will also delete all associated patrons and rivals. This action cannot be undone.
-        </p>
-
-        <div class="flex gap-2 justify-end">
-          <.button type="button" color="neutral" phx-click="close_delete_world_modal">
-            Cancel
-          </.button>
-          <.button type="button" color="error" phx-click="confirm_delete_world">
-            Delete World
-          </.button>
-        </div>
-      <% end %>
-    </div>
-  </.modal>
-
-  <%!-- Add Local Patron Modal --%>
-  <.modal
+  <%!-- Add Local Patron --%>
+  <.dialog
     :if={@show_patron_modal}
     id="patron-modal"
-    show
+    title="Add Local Patron"
     on_cancel={JS.push("close_patron_modal")}
   >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Add Local Patron</h2>
-      <%= if @world_for_patron do %>
-        <p class="text-base-content/70 mb-4">
-          Adding patron to: <span class="font-semibold">{@world_for_patron.name}</span>
-        </p>
-      <% end %>
-      <.simple_form for={@patron_form} phx-change="validate_patron" phx-submit="save_patron">
-        <.input field={@patron_form[:name]} type="text" label="Patron Name" required />
-        <.input
-          field={@patron_form[:benefit]}
-          type="textarea"
-          label="Benefit"
-          rows="3"
-          placeholder="What benefit does this patron provide?"
-        />
+    <p :if={@world_for_patron} class="font-body text-body-sm text-on-surface-variant mb-2">
+      On <span class="font-semibold text-on-surface">{@world_for_patron.name}</span>
+    </p>
+    <.simple_form for={@patron_form} phx-change="validate_patron" phx-submit="save_patron">
+      <.input field={@patron_form[:name]} type="text" label="Patron Name" required />
+      <.input
+        field={@patron_form[:benefit]}
+        type="textarea"
+        label="Benefit"
+        rows="3"
+        placeholder="What benefit does this patron provide?"
+      />
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_patron_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Adding...">
+          Add Patron
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_patron_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Adding...">
-            Add Patron
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
-
-  <%!-- Add Local Rival Modal --%>
-  <.modal :if={@show_rival_modal} id="rival-modal" show on_cancel={JS.push("close_rival_modal")}>
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Add Local Rival</h2>
-      <%= if @world_for_rival do %>
-        <p class="text-base-content/70 mb-4">
-          Adding rival to: <span class="font-semibold">{@world_for_rival.name}</span>
-        </p>
-      <% end %>
-      <.simple_form for={@rival_form} phx-change="validate_rival" phx-submit="save_rival">
-        <.input
-          field={@rival_form[:rival_type]}
-          type="text"
-          label="Rival Type"
-          required
-          placeholder="e.g., Criminal Gang, Corporation"
-        />
-        <.input
-          field={@rival_form[:notes]}
-          type="textarea"
-          label="Notes"
-          rows="3"
-          placeholder="Additional details about this rival..."
-        />
-
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_rival_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Adding...">
-            Add Rival
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
+  <%!-- Log Local Rival --%>
+  <.dialog
+    :if={@show_rival_modal}
+    id="rival-modal"
+    title="Log Local Rival"
+    on_cancel={JS.push("close_rival_modal")}
+  >
+    <p :if={@world_for_rival} class="font-body text-body-sm text-on-surface-variant mb-2">
+      On <span class="font-semibold text-on-surface">{@world_for_rival.name}</span>
+    </p>
+    <.simple_form for={@rival_form} phx-change="validate_rival" phx-submit="save_rival">
+      <.input
+        field={@rival_form[:rival_type]}
+        type="text"
+        label="Rival Type"
+        required
+        placeholder="e.g., Criminal Gang, Corporation"
+      />
+      <.input
+        field={@rival_form[:notes]}
+        type="textarea"
+        label="Notes"
+        rows="3"
+        placeholder="Additional details about this rival..."
+      />
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_rival_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Logging...">
+          Log Rival
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 </Layouts.app>

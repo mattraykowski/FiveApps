@@ -70,13 +70,13 @@ defmodule FiveAppsWeb.Components.Crew do
           </div>
         </div>
         <div class="flex gap-2 shrink-0 mr-2">
-          <.icon_action
+          <.icon_button
             icon="hero-pencil-square"
             label={"Edit #{@crew_member.name}"}
             phx-click="open_edit_modal"
             phx-value-crew_member_id={@crew_member.id}
           />
-          <.icon_action
+          <.icon_button
             icon="hero-trash"
             label={"Delete #{@crew_member.name}"}
             danger
@@ -173,7 +173,7 @@ defmodule FiveAppsWeb.Components.Crew do
             </td>
             <td class="px-2 py-1.5">
               <div class="flex gap-1 justify-end">
-                <.icon_action
+                <.icon_button
                   icon="hero-pencil-square"
                   label={"Edit #{weapon.name}"}
                   size="sm"
@@ -181,7 +181,7 @@ defmodule FiveAppsWeb.Components.Crew do
                   phx-value-weapon_id={weapon.id}
                   phx-value-crew_member_id={@crew_member_id}
                 />
-                <.icon_action
+                <.icon_button
                   icon="hero-trash"
                   label={"Delete #{weapon.name}"}
                   size="sm"
@@ -202,37 +202,6 @@ defmodule FiveAppsWeb.Components.Crew do
 
   defp th_class,
     do: "px-3 py-2 font-label text-label-sm uppercase tracking-wider text-on-surface-variant"
-
-  # Square bordered icon button (DESIGN.md section 4); hover turns primary, or
-  # error for destructive actions.
-  attr :icon, :string, required: true
-  attr :label, :string, required: true
-  attr :danger, :boolean, default: false
-  attr :size, :string, default: "md", values: ~w(sm md)
-  attr :rest, :global
-
-  defp icon_action(assigns) do
-    ~H"""
-    <button
-      type="button"
-      aria-label={@label}
-      title={@label}
-      class={[
-        "inline-flex items-center justify-center rounded border border-outline-variant bg-surface-container-low text-on-surface-variant",
-        "transition-colors duration-state-change ease-state-change",
-        "focus-visible:outline-2 focus-visible:outline-offset-2",
-        if(@size == "sm", do: "size-7", else: "size-9"),
-        if(@danger,
-          do: "hover:border-error hover:text-error focus-visible:outline-error",
-          else: "hover:border-primary hover:text-primary focus-visible:outline-secondary"
-        )
-      ]}
-      {@rest}
-    >
-      <.icon name={@icon} class={if @size == "sm", do: "size-3.5", else: "size-4"} />
-    </button>
-    """
-  end
 
   # Most severe status wins the container treatment: KIA > Sick Bay > Leader.
   defp card_treatment(%{is_kia: true}),

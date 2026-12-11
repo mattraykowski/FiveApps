@@ -720,6 +720,33 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
       assert html =~ "World updated successfully"
       refute html =~ "World added successfully"
     end
+
+    test "worlds tab shows a summary header and a sheet per world", %{
+      conn: conn,
+      user: user,
+      campaign: campaign
+    } do
+      {:ok, view, html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=worlds")
+
+      assert has_element?(view, "h1", "Worlds")
+      assert html =~ "No worlds logged yet"
+
+      {:ok, world} =
+        Campaigns.create_world(
+          %{name: "Dustfall", traits: "Arid, Busy Markets", campaign_id: campaign.id},
+          actor: user
+        )
+
+      {:ok, _patron} =
+        Campaigns.create_local_patron(%{name: "Fixer", world_id: world.id}, actor: user)
+
+      {:ok, view, html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=worlds")
+
+      assert html =~ "1 World Logged • 1 Patron • 0 Rivals"
+      assert has_element?(view, "#world-#{world.id} h2", "Dustfall")
+      assert has_element?(view, "#world-#{world.id} li", "Busy Markets")
+      assert has_element?(view, "#world-#{world.id}", "Fixer")
+    end
   end
 
   describe "campaign navigation" do

@@ -359,6 +359,48 @@ defmodule FiveAppsWeb.Components.RecordSheet do
   end
 
   # ---------------------------------------------------------------------------
+  # Icon button
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A square bordered icon button (DESIGN.md section 4). `label` is required: it
+  becomes the accessible name and tooltip. Hover turns `primary`, or `error`
+  with `danger`. `size="sm"` is for table rows.
+
+  ## Examples
+
+      <.icon_button icon="hero-pencil-square" label="Edit Kestrel IV" phx-click="edit" />
+  """
+  attr :icon, :string, required: true
+  attr :label, :string, required: true
+  attr :danger, :boolean, default: false
+  attr :size, :string, default: "md", values: ~w(sm md)
+  attr :rest, :global
+
+  def icon_button(assigns) do
+    ~H"""
+    <button
+      type="button"
+      aria-label={@label}
+      title={@label}
+      class={[
+        "inline-flex items-center justify-center rounded border border-outline-variant bg-surface-container-low text-on-surface-variant",
+        "transition-colors duration-state-change ease-state-change",
+        "focus-visible:outline-2 focus-visible:outline-offset-2",
+        if(@size == "sm", do: "size-7", else: "size-9"),
+        if(@danger,
+          do: "hover:border-error hover:text-error focus-visible:outline-error",
+          else: "hover:border-primary hover:text-primary focus-visible:outline-secondary"
+        )
+      ]}
+      {@rest}
+    >
+      <.icon name={@icon} class={if @size == "sm", do: "size-3.5", else: "size-4"} />
+    </button>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
   # Page header
   # ---------------------------------------------------------------------------
 
