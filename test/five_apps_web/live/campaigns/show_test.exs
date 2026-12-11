@@ -115,6 +115,34 @@ defmodule FiveAppsWeb.Campaigns.ShowTest do
     end
 
     # T019: Test can mark crew member as KIA via edit form
+    test "edit form covers every stat, including luck and experience", %{
+      conn: conn,
+      campaign: campaign,
+      crew_member: crew_member
+    } do
+      {:ok, view, _html} = live(conn, ~p"/campaigns/#{campaign.id}?tab=crew")
+
+      view
+      |> element(
+        "button[phx-click='open_edit_modal'][phx-value-crew_member_id='#{crew_member.id}']"
+      )
+      |> render_click()
+
+      assert has_element?(view, "#edit-crew-member-modal", "Edit Crew Member")
+
+      for stat <- ~w(reactions speed combat toughness savvy luck experience) do
+        assert has_element?(view, "input[type=number][name='form[#{stat}]']")
+      end
+
+      view
+      |> element("form[phx-submit='save_edit_crew_member']")
+      |> render_submit(%{form: %{luck: 2, experience: 7}})
+
+      updated = Campaigns.get_crew_member!(crew_member.id, authorize?: false)
+      assert updated.luck == 2
+      assert updated.experience == 7
+    end
+
     test "can mark crew member as KIA via edit form", %{
       conn: conn,
       campaign: campaign,

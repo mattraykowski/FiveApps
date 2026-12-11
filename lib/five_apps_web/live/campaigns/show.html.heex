@@ -353,75 +353,69 @@
     </div>
   <% end %>
 
-  <%!-- Add Crew Member Modal --%>
-  <.modal
+  <%!-- Add Crew Member --%>
+  <.dialog
     :if={@show_crew_modal}
     id="crew-member-modal"
-    show
+    title="Add Crew Member"
     on_cancel={JS.push("close_crew_modal")}
   >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Add Crew Member</h2>
-      <.simple_form
-        for={@crew_member_form}
-        phx-change="validate_crew_member"
-        phx-submit="save_crew_member"
-      >
-        <.input field={@crew_member_form[:name]} type="text" label="Name" required />
-        <.input
-          field={@crew_member_form[:species_id]}
-          type="select"
-          label="Species"
-          options={@species_options}
-          prompt="Select a species..."
-        />
-        <.input
-          :if={@show_subtype_dropdown}
-          field={@crew_member_form[:species_subtype_id]}
-          type="select"
-          label="Subtype"
-          options={@subtype_options}
-          prompt="Select a subtype..."
-          required
-        />
+    <.simple_form
+      for={@crew_member_form}
+      phx-change="validate_crew_member"
+      phx-submit="save_crew_member"
+    >
+      <.input field={@crew_member_form[:name]} type="text" label="Name" required />
+      <.input
+        field={@crew_member_form[:species_id]}
+        type="select"
+        label="Species"
+        options={@species_options}
+        prompt="Select a species..."
+      />
+      <.input
+        :if={@show_subtype_dropdown}
+        field={@crew_member_form[:species_subtype_id]}
+        type="select"
+        label="Subtype"
+        options={@subtype_options}
+        prompt="Select a subtype..."
+        required
+      />
 
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_crew_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Adding...">
-            Add Crew Member
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_crew_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Adding...">
+          Add Crew Member
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-  <%!-- Edit Crew Member Modal --%>
-  <.modal
-    :if={@show_edit_modal}
+  <%!-- Edit Crew Member --%>
+  <.dialog
+    :if={@show_edit_modal && @edit_crew_member_form}
     id="edit-crew-member-modal"
-    show
+    title="Edit Crew Member"
+    size="lg"
     on_cancel={JS.push("close_edit_modal")}
   >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">Edit Crew Member</h2>
-      <%= if @edit_crew_member_form do %>
-        <.simple_form
-          for={@edit_crew_member_form}
-          phx-change="validate_edit_crew_member"
-          phx-submit="save_edit_crew_member"
-        >
-          <div class="grid grid-cols-2 gap-4">
-            <.input field={@edit_crew_member_form[:name]} type="text" label="Name" required />
-            <.input
-              field={@edit_crew_member_form[:species_id]}
-              type="select"
-              label="Species"
-              options={@species_options}
-              prompt="Select a species..."
-            />
-          </div>
+    <.simple_form
+      for={@edit_crew_member_form}
+      phx-change="validate_edit_crew_member"
+      phx-submit="save_edit_crew_member"
+    >
+      <.form_section title="Identity" class="mt-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <.input field={@edit_crew_member_form[:name]} type="text" label="Name" required />
+          <.input field={@edit_crew_member_form[:class]} type="text" label="Class" />
+          <.input
+            field={@edit_crew_member_form[:species_id]}
+            type="select"
+            label="Species"
+            options={@species_options}
+            prompt="Select a species..."
+          />
           <.input
             :if={@show_subtype_dropdown}
             field={@edit_crew_member_form[:species_subtype_id]}
@@ -431,139 +425,122 @@
             prompt="Select a subtype..."
             required
           />
+        </div>
+      </.form_section>
 
-          <div class="grid grid-cols-2 gap-4">
-            <.input field={@edit_crew_member_form[:class]} type="text" label="Class" />
-            <.input field={@edit_crew_member_form[:background]} type="text" label="Background" />
-          </div>
+      <.form_section title="Stats">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          <.stat_box label="Reactions" field={@edit_crew_member_form[:reactions]} min="0" />
+          <.stat_box label="Speed" field={@edit_crew_member_form[:speed]} min="0" />
+          <.stat_box
+            label="Combat"
+            field={@edit_crew_member_form[:combat]}
+            tone="primary"
+            min="0"
+          />
+          <.stat_box label="Toughness" field={@edit_crew_member_form[:toughness]} min="0" />
+          <.stat_box label="Savvy" field={@edit_crew_member_form[:savvy]} min="0" />
+          <.stat_box label="Luck" field={@edit_crew_member_form[:luck]} tone="secondary" min="0" />
+          <.stat_box label="XP" field={@edit_crew_member_form[:experience]} tone="muted" min="0" />
+        </div>
+      </.form_section>
 
+      <.form_section title="Background">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-4">
+          <.input field={@edit_crew_member_form[:background]} type="text" label="Background" />
           <.input field={@edit_crew_member_form[:motivation]} type="text" label="Motivation" />
           <.input field={@edit_crew_member_form[:gear]} type="text" label="Gear" />
-
-          <div class="divider">Stats</div>
-
-          <div class="grid grid-cols-5 gap-2">
-            <.input
-              field={@edit_crew_member_form[:reactions]}
-              type="number"
-              label="Reactions"
-              min="0"
-            />
-            <.input field={@edit_crew_member_form[:speed]} type="number" label="Speed" min="0" />
-            <.input field={@edit_crew_member_form[:combat]} type="number" label="Combat" min="0" />
-            <.input
-              field={@edit_crew_member_form[:toughness]}
-              type="number"
-              label="Toughness"
-              min="0"
-            />
-            <.input field={@edit_crew_member_form[:savvy]} type="number" label="Savvy" min="0" />
-          </div>
-
-          <.input field={@edit_crew_member_form[:notes]} type="textarea" label="Notes" rows="3" />
-
-          <div class="divider">Status</div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <.input
-              field={@edit_crew_member_form[:is_kia]}
-              type="checkbox"
-              label="KIA (Killed In Action)"
-            />
-            <.input field={@edit_crew_member_form[:is_sick_bay]} type="checkbox" label="Sick Bay" />
-            <.input
-              field={@edit_crew_member_form[:is_leader]}
-              type="checkbox"
-              label="Crew Leader"
-            />
-          </div>
-
-          <div class="flex gap-2 justify-end mt-4">
-            <.button type="button" color="neutral" phx-click="close_edit_modal">
-              Cancel
-            </.button>
-            <.button type="submit" color="primary" phx-disable-with="Saving...">
-              Save Changes
-            </.button>
-          </div>
-        </.simple_form>
-      <% end %>
-    </div>
-  </.modal>
-
-  <%!-- Delete Crew Member Confirmation Modal --%>
-  <.modal
-    :if={@show_delete_modal}
-    id="delete-crew-member-modal"
-    show
-    on_cancel={JS.push("close_delete_modal")}
-  >
-    <div class="p-6">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="bg-error/10 p-3 rounded-full">
-          <.icon name="hero-exclamation-triangle" class="w-6 h-6 text-error" />
         </div>
-        <h2 class="text-2xl font-bold">Delete Crew Member</h2>
-      </div>
+        <.input field={@edit_crew_member_form[:notes]} type="textarea" label="Notes" rows="3" />
+      </.form_section>
 
-      <%= if @crew_member_to_delete do %>
-        <p class="text-base-content/80 mb-6">
-          Are you sure you want to delete <span class="font-semibold"><%= @crew_member_to_delete.name %></span>? This action cannot be
-          undone.
-        </p>
-
-        <div class="flex gap-2 justify-end">
-          <.button type="button" color="neutral" phx-click="close_delete_modal">
-            Cancel
-          </.button>
-          <.button type="button" color="error" phx-click="confirm_delete_crew_member">
-            Delete Crew Member
-          </.button>
-        </div>
-      <% end %>
-    </div>
-  </.modal>
-
-  <%!-- Add/Edit Weapon Modal --%>
-  <.modal
-    :if={@show_weapon_modal}
-    id="weapon-modal"
-    show
-    on_cancel={JS.push("close_weapon_modal")}
-  >
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4">
-        {if @weapon_to_edit, do: "Edit Weapon", else: "Add Weapon"}
-      </h2>
-      <.simple_form for={@weapon_form} phx-change="validate_weapon" phx-submit="save_weapon">
-        <.input field={@weapon_form[:name]} type="text" label="Name" required />
-
-        <div class="grid grid-cols-2 gap-4">
-          <.input field={@weapon_form[:range]} type="text" label="Range" placeholder='e.g., 12"' />
+      <.form_section title="Status">
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
           <.input
-            field={@weapon_form[:traits]}
-            type="text"
-            label="Traits"
-            placeholder="e.g., Energy, Precise"
+            field={@edit_crew_member_form[:is_leader]}
+            type="checkbox"
+            label="Crew Leader"
+            color="primary"
+          />
+          <.input
+            field={@edit_crew_member_form[:is_sick_bay]}
+            type="checkbox"
+            label="Sick Bay"
+            color="error"
+          />
+          <.input
+            field={@edit_crew_member_form[:is_kia]}
+            type="checkbox"
+            label="KIA (Killed In Action)"
+            color="error"
           />
         </div>
+      </.form_section>
 
-        <div class="grid grid-cols-2 gap-4">
-          <.input field={@weapon_form[:shot]} type="number" label="Shots" min="0" />
-          <.input field={@weapon_form[:damage]} type="number" label="Damage" min="0" />
-        </div>
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_edit_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Saving...">
+          Save Member
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
-        <div class="flex gap-2 justify-end mt-4">
-          <.button type="button" color="neutral" phx-click="close_weapon_modal">
-            Cancel
-          </.button>
-          <.button type="submit" color="primary" phx-disable-with="Saving...">
-            {if @weapon_to_edit, do: "Save Changes", else: "Add Weapon"}
-          </.button>
-        </div>
-      </.simple_form>
-    </div>
-  </.modal>
+  <%!-- Delete Crew Member Confirmation --%>
+  <.dialog
+    :if={@show_delete_modal && @crew_member_to_delete}
+    id="delete-crew-member-modal"
+    title="Delete Crew Member"
+    tone="danger"
+    on_cancel={JS.push("close_delete_modal")}
+  >
+    <p class="font-body text-body-md text-on-surface">
+      Delete <span class="font-semibold">{@crew_member_to_delete.name}</span>
+      from the roster? This can't be undone. To keep them in the record, mark them KIA instead.
+    </p>
+    <.dialog_actions>
+      <.button type="button" outline phx-click="close_delete_modal">Cancel</.button>
+      <.button type="button" color="error" phx-click="confirm_delete_crew_member">
+        Delete Crew Member
+      </.button>
+    </.dialog_actions>
+  </.dialog>
+
+  <%!-- Add/Edit Weapon --%>
+  <.dialog
+    :if={@show_weapon_modal}
+    id="weapon-modal"
+    title={if @weapon_to_edit, do: "Edit Weapon", else: "Add Weapon"}
+    on_cancel={JS.push("close_weapon_modal")}
+  >
+    <.simple_form for={@weapon_form} phx-change="validate_weapon" phx-submit="save_weapon">
+      <.input field={@weapon_form[:name]} type="text" label="Name" required />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+        <.input
+          field={@weapon_form[:range]}
+          type="text"
+          label="Range"
+          placeholder='e.g., 12" or Brawl'
+        />
+        <.input
+          field={@weapon_form[:traits]}
+          type="text"
+          label="Traits"
+          placeholder="e.g., Energy, Precise"
+        />
+        <.input field={@weapon_form[:shot]} type="number" label="Shots" min="0" />
+        <.input field={@weapon_form[:damage]} type="number" label="Damage" min="0" />
+      </div>
+
+      <.dialog_actions>
+        <.button type="button" outline phx-click="close_weapon_modal">Cancel</.button>
+        <.button type="submit" color="primary" phx-disable-with="Saving...">
+          {if @weapon_to_edit, do: "Save Weapon", else: "Add Weapon"}
+        </.button>
+      </.dialog_actions>
+    </.simple_form>
+  </.dialog>
 
   <%!-- Add/Edit World Modal --%>
   <.modal :if={@show_world_modal} id="world-modal" show on_cancel={JS.push("close_world_modal")}>

@@ -402,6 +402,21 @@ imported into every LiveView and component. It covers the patterns DaisyUI lacks
 `<.empty_state>` renders the dashed placeholder for an empty list or a filter with no
 matches.
 
+**Dialogs and forms.** Every modal uses `<.dialog>`. Inside it, use DaisyUI's
+`<.simple_form>` and `<.input>` for fields, which already follow the input spec.
+
+| Component | Purpose |
+|---|---|
+| `<.dialog>` | Modal on `surface-container-high` with a 1px `outline` border, titled header and square close button. `size` md/lg; `tone="danger"` adds the warning mark. Render with `:if`, and pass `on_cancel` |
+| `<.form_section>` | A titled group of fields: a fieldset with an uppercase micro-label legend over a hairline (Identity, Stats, Status, …) |
+| `<.dialog_actions>` | The right-aligned footer row, placed inside the form: an outline Cancel, then the primary or destructive action |
+
+- **Editable stats:** use `<.stat_box field={...}>`, not plain number inputs.
+- **Checkboxes:** take `color`: `primary` for positive flags (Crew Leader), `error` for
+  dangerous ones (Sick Bay, KIA).
+- **Flash toasts:** rendered by `flash_group` in the shell. They use the status container
+  colours with a matching 1px border, so pages need nothing extra.
+
 Domain components are built on top of these, one module per area:
 
 | Module | Components / helpers |

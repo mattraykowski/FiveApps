@@ -12,8 +12,10 @@ defmodule FiveAppsWeb.Components.RecordSheet do
   use Phoenix.Component
 
   import FiveAppsWeb.DaisyUIComponents.Icon
+  import FiveAppsWeb.DaisyUIComponents.Modal, only: [modal: 1]
 
   alias Phoenix.HTML.Form
+  alias Phoenix.LiveView.JS
 
   # ---------------------------------------------------------------------------
   # Panel
@@ -251,6 +253,108 @@ defmodule FiveAppsWeb.Components.RecordSheet do
     ]}>
       {render_slot(@inner_block)}
     </div>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # Dialog
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A modal dialog on the raised surface (DESIGN.md section 4): `surface-container-high`,
+  1px `outline` border, titled header above a hairline, and a square close button.
+  Opens when rendered; render it with `:if` and pass `on_cancel` to clear the
+  assign that shows it.
+
+  `tone="danger"` adds a warning mark for destructive confirmations. Put the
+  buttons in `<.dialog_actions>` (inside the form, for form dialogs).
+
+  ## Examples
+
+      <.dialog :if={@show_edit} id="edit-crew" title="Edit Crew Member"
+        size="lg" on_cancel={JS.push("close_edit_modal")}>
+        <.simple_form ...>
+          ...
+          <.dialog_actions>...</.dialog_actions>
+        </.simple_form>
+      </.dialog>
+  """
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :tone, :string, default: "default", values: ~w(default danger)
+  attr :size, :string, default: "md", values: ~w(md lg)
+  attr :on_cancel, JS, default: %JS{}
+  slot :inner_block, required: true
+
+  def dialog(assigns) do
+    ~H"""
+    <.modal id={@id} show closeable={false} on_cancel={@on_cancel} aria-labelledby={"#{@id}-title"}>
+      <:modal_box class={dialog_box_class(@size)}>
+        <header class="flex items-center justify-between gap-3 border-b border-outline-variant pb-3 mb-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <.icon
+              :if={@tone == "danger"}
+              name="hero-exclamation-triangle"
+              class="size-6 shrink-0 text-error"
+            />
+            <h2
+              id={"#{@id}-title"}
+              class="font-headline text-headline-md uppercase tracking-wide text-on-surface"
+            >
+              {@title}
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close"
+            phx-click={JS.exec("data-cancel", to: "##{@id}")}
+            class="size-9 shrink-0 inline-flex items-center justify-center rounded border border-outline-variant bg-surface-container-low text-on-surface-variant hover:border-primary hover:text-primary transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+          >
+            <.icon name="hero-x-mark" class="size-4" />
+          </button>
+        </header>
+        {render_slot(@inner_block)}
+      </:modal_box>
+    </.modal>
+    """
+  end
+
+  defp dialog_box_class(size) do
+    width = if size == "lg", do: "w-11/12 max-w-3xl", else: "w-11/12 max-w-lg"
+    "bg-surface-container-high border border-outline rounded-md shadow-none p-5 sm:p-6 " <> width
+  end
+
+  @doc "The right-aligned action row at the foot of a dialog: Cancel, then the main action."
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  def dialog_actions(assigns) do
+    ~H"""
+    <div class={[
+      "flex flex-wrap items-center justify-end gap-2 pt-4 mt-2 border-t border-outline-variant",
+      @class
+    ]}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  @doc """
+  A titled group of form fields: a fieldset whose legend is an uppercase
+  micro-label over a hairline.
+  """
+  attr :title, :string, required: true
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  def form_section(assigns) do
+    ~H"""
+    <fieldset class={["flex flex-col gap-3 mt-4", @class]}>
+      <legend class="w-full mb-3 pb-1.5 border-b border-outline-variant font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+        {@title}
+      </legend>
+      {render_slot(@inner_block)}
+    </fieldset>
     """
   end
 

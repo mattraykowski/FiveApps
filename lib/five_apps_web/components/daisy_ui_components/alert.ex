@@ -29,8 +29,8 @@ defmodule FiveAppsWeb.DaisyUIComponents.Alert do
   def flash_group(assigns) do
     ~H"""
     <div id={@id}>
-      <.flash kind={:info} direction={@direction} title="Success!" flash={@flash} />
-      <.flash kind={:error} direction={@direction} title="Error!" flash={@flash} />
+      <.flash kind={:info} direction={@direction} title="Success" flash={@flash} />
+      <.flash kind={:error} direction={@direction} title="Error" flash={@flash} />
       <.flash
         id="client-error"
         class="hidden"
@@ -97,9 +97,9 @@ defmodule FiveAppsWeb.DaisyUIComponents.Alert do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      color={@color}
       class={[
-        "w-80 sm:w-96 z-50 rounded-lg p-3 ring-1",
+        "w-80 sm:w-96 z-50 rounded border p-3 pr-10 shadow-none",
+        flash_tone(@kind),
         @direction == :top_left && "fixed top-2 left-2",
         @direction == :top_right && "fixed top-2 right-2",
         @direction == :bottom_left && "fixed bottom-2 left-2",
@@ -109,10 +109,10 @@ defmodule FiveAppsWeb.DaisyUIComponents.Alert do
       {@rest}
     >
       <div :if={@title} class="flex items-center">
-        <.icon class="mr-2" name={get_icon(@color)} />
+        <.icon class="mr-2 size-5 shrink-0" name={get_icon(@color)} />
         <div class="flex flex-col">
-          <h3 class="font-bold">{@title}</h3>
-          <span class="text-xs">{msg}</span>
+          <h3 class="font-label text-label-sm uppercase tracking-wider">{@title}</h3>
+          <span class="font-body text-body-sm">{msg}</span>
         </div>
       </div>
       <.icon :if={!@title} class="mr-2" name={get_icon(@color)} />
@@ -123,6 +123,10 @@ defmodule FiveAppsWeb.DaisyUIComponents.Alert do
     </.alert>
     """
   end
+
+  # DESIGN.md section 4: status container colour with a matching 1px border.
+  defp flash_tone(:error), do: "bg-error-container text-on-error-container border-error"
+  defp flash_tone(_info), do: "bg-success-container text-on-success-container border-success"
 
   attr :id, :string, default: nil, doc: "the optional id of alert container"
   attr :class, :any, default: nil

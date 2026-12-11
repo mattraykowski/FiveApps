@@ -118,6 +118,62 @@ defmodule FiveAppsWeb.Components.RecordSheetTest do
     end
   end
 
+  describe "dialog/1" do
+    test "renders a titled modal on the raised surface" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.dialog id="crew-dialog" title="Edit Crew Member">
+          <p>Body</p>
+        </.dialog>
+        """)
+
+      assert html =~ ~s(id="crew-dialog")
+      assert html =~ "Edit Crew Member"
+      assert html =~ "<p>Body</p>"
+      assert html =~ "bg-surface-container-high"
+      assert html =~ "border-outline"
+      assert html =~ ~s(aria-labelledby="crew-dialog-title")
+      refute html =~ "hero-exclamation-triangle"
+    end
+
+    test "danger tone adds the warning mark" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.dialog id="delete-dialog" title="Delete Crew Member" tone="danger">Sure?</.dialog>
+        """)
+
+      assert html =~ "hero-exclamation-triangle"
+      assert html =~ "text-error"
+    end
+  end
+
+  describe "form_section/1 and dialog_actions/1" do
+    test "form_section is a fieldset with an uppercase legend" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.form_section title="Stats">
+  <p>Fields</p>
+</.form_section>|)
+
+      assert html =~ "<fieldset"
+      assert html =~ "<legend"
+      assert html =~ "Stats"
+      assert html =~ "uppercase"
+    end
+
+    test "dialog_actions right-aligns the buttons above a hairline" do
+      assigns = %{}
+      html = rendered_to_string(~H"<.dialog_actions><button>Save</button></.dialog_actions>")
+
+      assert html =~ "justify-end"
+      assert html =~ "border-t"
+      assert html =~ "<button>Save</button>"
+    end
+  end
+
   describe "page_header/1" do
     test "renders title, subtitle and actions above a rule" do
       assigns = %{}
