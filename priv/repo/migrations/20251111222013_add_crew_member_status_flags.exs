@@ -1,4 +1,4 @@
-defmodule FiveApps.Repo.Migrations.MigrateResources1 do
+defmodule FiveApps.Repo.Migrations.AddCrewMemberStatusFlags do
   @moduledoc """
   Updates resources based on their most recent snapshots.
 
@@ -11,11 +11,17 @@ defmodule FiveApps.Repo.Migrations.MigrateResources1 do
     alter table(:crew_members) do
       add :luck, :bigint, default: 0
       add :experience, :bigint, default: 0
+      add :is_leader, :boolean, null: false, default: false
+      add :is_kia, :boolean, null: false, default: false
+      add :is_sick_bay, :boolean, null: false, default: false
     end
   end
 
   def down do
     alter table(:crew_members) do
+      remove :is_sick_bay
+      remove :is_kia
+      remove :is_leader
       remove :experience
       remove :luck
     end

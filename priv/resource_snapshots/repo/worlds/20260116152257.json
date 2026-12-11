@@ -25,15 +25,27 @@
       "type": "text"
     },
     {
+      "allow_nil?": true,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "traits",
+      "type": "text"
+    },
+    {
       "allow_nil?": false,
-      "default": "nil",
+      "default": "\"no\"",
       "generated?": false,
       "precision": null,
       "primary_key?": false,
       "references": null,
       "scale": null,
       "size": null,
-      "source": "species",
+      "source": "license_requirement",
       "type": "text"
     },
     {
@@ -45,7 +57,7 @@
       "references": null,
       "scale": null,
       "size": null,
-      "source": "background",
+      "source": "invading_force",
       "type": "text"
     },
     {
@@ -57,31 +69,7 @@
       "references": null,
       "scale": null,
       "size": null,
-      "source": "motivation",
-      "type": "text"
-    },
-    {
-      "allow_nil?": true,
-      "default": "nil",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "class",
-      "type": "text"
-    },
-    {
-      "allow_nil?": true,
-      "default": "nil",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "gear",
+      "source": "war_progress",
       "type": "text"
     },
     {
@@ -95,90 +83,6 @@
       "size": null,
       "source": "notes",
       "type": "text"
-    },
-    {
-      "allow_nil?": true,
-      "default": "0",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "reactions",
-      "type": "bigint"
-    },
-    {
-      "allow_nil?": true,
-      "default": "0",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "speed",
-      "type": "bigint"
-    },
-    {
-      "allow_nil?": true,
-      "default": "0",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "combat",
-      "type": "bigint"
-    },
-    {
-      "allow_nil?": true,
-      "default": "0",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "toughness",
-      "type": "bigint"
-    },
-    {
-      "allow_nil?": true,
-      "default": "0",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "savvy",
-      "type": "bigint"
-    },
-    {
-      "allow_nil?": true,
-      "default": "0",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "luck",
-      "type": "bigint"
-    },
-    {
-      "allow_nil?": true,
-      "default": "0",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "experience",
-      "type": "bigint"
     },
     {
       "allow_nil?": false,
@@ -223,7 +127,7 @@
           "global": null,
           "strategy": null
         },
-        "name": "crew_members_campaign_id_fkey",
+        "name": "worlds_campaign_id_fkey",
         "on_delete": null,
         "on_update": null,
         "primary_key?": true,
@@ -241,7 +145,7 @@
   "custom_indexes": [],
   "custom_statements": [],
   "has_create_action": true,
-  "hash": "95FB9786B5D042A9F99CC7A707E00020131F428599AE1649C5E9B2C314104780",
+  "hash": "73005283D5830838AABDA0B2A670DB90F31AC126AC0716595E2D3ABCB7793847",
   "identities": [],
   "multitenancy": {
     "attribute": null,
@@ -250,5 +154,5 @@
   },
   "repo": "Elixir.FiveApps.Repo",
   "schema": null,
-  "table": "crew_members"
+  "table": "worlds"
 }

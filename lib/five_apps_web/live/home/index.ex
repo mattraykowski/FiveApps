@@ -1,4 +1,8 @@
 defmodule FiveAppsWeb.Home.Index do
+  @moduledoc """
+  Landing page.
+  """
+
   use FiveAppsWeb, :live_view
 
   require Logger

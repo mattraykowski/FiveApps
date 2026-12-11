@@ -1,4 +1,8 @@
 defmodule FiveApps.Accounts.ApiKey do
+  @moduledoc """
+  API key used to authenticate programmatic access (JSON API and MCP).
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Accounts,

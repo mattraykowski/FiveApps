@@ -9,6 +9,8 @@ defmodule FiveAppsWeb.DaisyUIComponents.Form do
   import FiveAppsWeb.DaisyUIComponents.Icon
   import FiveAppsWeb.DaisyUIComponents.Input
 
+  alias Phoenix.HTML.Form, as: HTMLForm
+
   @doc """
   Renders a simple form.
   This component was extracted from the original [Phoenix CoreComponents](https://github.com/phoenixframework/phoenix/blob/main/installer/templates/phx_web/components/core_components.ex).
@@ -100,7 +102,7 @@ defmodule FiveAppsWeb.DaisyUIComponents.Form do
     assigns =
       assigns
       |> assign_new(:checked, fn ->
-        Phoenix.HTML.Form.normalize_value("checkbox", assigns[:value])
+        HTMLForm.normalize_value("checkbox", assigns[:value])
       end)
 
     ~H"""
@@ -128,7 +130,7 @@ defmodule FiveAppsWeb.DaisyUIComponents.Form do
     assigns =
       assigns
       |> assign_new(:checked, fn ->
-        Phoenix.HTML.Form.normalize_value("radio", assigns[:value])
+        HTMLForm.normalize_value("radio", assigns[:value])
       end)
 
     ~H"""
@@ -209,7 +211,7 @@ defmodule FiveAppsWeb.DaisyUIComponents.Form do
         color={@color}
         type={@type}
         name={@name}
-        value={Phoenix.HTML.Form.normalize_value(@type, @value)}
+        value={HTMLForm.normalize_value(@type, @value)}
         {@rest}
       />
       <.error :for={msg <- @errors}>{msg}</.error>

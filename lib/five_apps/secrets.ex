@@ -1,4 +1,8 @@
 defmodule FiveApps.Secrets do
+  @moduledoc """
+  Supplies AshAuthentication secrets, such as the token signing secret.
+  """
+
   use AshAuthentication.Secret
 
   def secret_for(

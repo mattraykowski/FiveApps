@@ -1,4 +1,8 @@
 defmodule FiveAppsWeb.DaisyUIComponents do
+  @moduledoc """
+  Entry point for the DaisyUI component library: `use` it to import every component.
+  """
+
   @doc false
   def live_component do
     quote do
@@ -17,7 +21,7 @@ defmodule FiveAppsWeb.DaisyUIComponents do
     end
   end
 
-  defp helpers() do
+  defp helpers do
     quote do
       import FiveAppsWeb.DaisyUIComponents.Utils
       import FiveAppsWeb.DaisyUIComponents.JSHelpers

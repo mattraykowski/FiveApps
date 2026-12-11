@@ -1,4 +1,8 @@
 defmodule FiveApps.Campaigns do
+  @moduledoc """
+  Ash domain for Five Parsecs campaigns: crew, ship, stash, weapons, worlds, and species.
+  """
+
   use Ash.Domain,
     otp_app: :five_apps,
     extensions: [AshAdmin.Domain, AshPhoenix, AshJsonApi.Domain]
@@ -39,6 +43,36 @@ defmodule FiveApps.Campaigns do
       define :create_weapon, action: :create
       define :update_weapon, action: :update
       define :delete_weapon, action: :destroy
+    end
+
+    resource FiveApps.Campaigns.World do
+      define :list_worlds, action: :read
+      define :get_world, action: :read, get_by: [:id]
+      define :create_world, action: :create
+      define :update_world, action: :update
+      define :delete_world, action: :destroy
+    end
+
+    resource FiveApps.Campaigns.LocalPatron do
+      define :create_local_patron, action: :create
+      define :update_local_patron, action: :update
+      define :delete_local_patron, action: :destroy
+    end
+
+    resource FiveApps.Campaigns.LocalRival do
+      define :create_local_rival, action: :create
+      define :update_local_rival, action: :update
+      define :delete_local_rival, action: :destroy
+    end
+
+    resource FiveApps.Campaigns.Species do
+      define :list_species, action: :read
+      define :get_species, action: :read, get_by: [:id]
+    end
+
+    resource FiveApps.Campaigns.SpeciesSubtype do
+      define :list_species_subtypes, action: :by_species, args: [:species_id]
+      define :list_all_species_subtypes, action: :read
     end
   end
 end

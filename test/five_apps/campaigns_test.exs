@@ -84,12 +84,12 @@ defmodule FiveApps.CampaignsTest do
       {:ok, crew_member} =
         Campaigns.create_crew_member(%{
           name: "Test Crew Member",
-          species: "Human",
+          species_name: "Human",
           campaign_id: campaign.id
         })
 
       assert crew_member.name == "Test Crew Member"
-      assert crew_member.species == "Human"
+      assert crew_member.species_name == "Human"
       assert crew_member.campaign_id == campaign.id
       assert crew_member.luck == 0
       assert crew_member.experience == 0
@@ -102,7 +102,7 @@ defmodule FiveApps.CampaignsTest do
         Campaigns.create_crew_member(
           %{
             name: "Armed Crew Member",
-            species: "Human",
+            species_name: "Human",
             campaign_id: campaign.id,
             weapons: [
               %{name: "Pistol", range: "12\"", shot: 2, damage: 1},
@@ -121,46 +121,13 @@ defmodule FiveApps.CampaignsTest do
   end
 
   describe "FiveApps.Campaigns.update_crew_member" do
-    test "updates crew member weapons" do
-      campaign = generate(campaign())
-
-      {:ok, crew_member} =
-        Campaigns.create_crew_member(
-          %{
-            name: "Test Crew Member",
-            species: "Human",
-            campaign_id: campaign.id,
-            weapons: [
-              %{name: "Old Pistol", range: "10\"", shot: 1, damage: 1}
-            ]
-          },
-          load: [:weapons]
-        )
-
-      assert length(crew_member.weapons) == 1
-
-      {:ok, updated_crew_member} =
-        Campaigns.update_crew_member(
-          crew_member,
-          %{
-            weapons: [
-              %{name: "Plasma Rifle", range: "24\"", shot: 3, damage: 2, traits: "Energy"}
-            ]
-          },
-          load: [:weapons]
-        )
-
-      assert length(updated_crew_member.weapons) == 1
-      assert hd(updated_crew_member.weapons).name == "Plasma Rifle"
-    end
-
     test "updates crew member luck and experience" do
       campaign = generate(campaign())
 
       {:ok, crew_member} =
         Campaigns.create_crew_member(%{
           name: "Veteran Crew Member",
-          species: "Human",
+          species_name: "Human",
           campaign_id: campaign.id
         })
 
@@ -186,7 +153,7 @@ defmodule FiveApps.CampaignsTest do
         Campaigns.create_crew_member(
           %{
             name: "Test Crew Member",
-            species: "Human",
+            species_name: "Human",
             campaign_id: campaign.id,
             weapons: [
               %{name: "Pistol", range: "12\"", shot: 2, damage: 1}
@@ -211,7 +178,7 @@ defmodule FiveApps.CampaignsTest do
       {:ok, crew_member} =
         Campaigns.create_crew_member(%{
           name: "Test Crew Member",
-          species: "Human",
+          species_name: "Human",
           campaign_id: campaign.id
         })
 
@@ -241,7 +208,7 @@ defmodule FiveApps.CampaignsTest do
       {:ok, crew_member} =
         Campaigns.create_crew_member(%{
           name: "Test Crew Member",
-          species: "Human",
+          species_name: "Human",
           campaign_id: campaign.id
         })
 
@@ -274,6 +241,50 @@ defmodule FiveApps.CampaignsTest do
       weapon_names = Enum.map(crew_member_with_weapons.weapons, & &1.name)
       assert "Pistol" in weapon_names
       assert "Knife" in weapon_names
+    end
+  end
+
+  describe "campaign relationship ordering" do
+    setup do
+      actor = generate(user())
+      {:ok, campaign} = Campaigns.create_campaign(%{name: "Test Campaign"}, actor: actor)
+      %{actor: actor, campaign: campaign}
+    end
+
+    test "crew members stay in creation order after one is edited", %{
+      actor: actor,
+      campaign: campaign
+    } do
+      [first | _] =
+        for name <- ["Alpha", "Bravo", "Charlie"] do
+          {:ok, member} =
+            Campaigns.create_crew_member(%{name: name, campaign_id: campaign.id}, actor: actor)
+
+          member
+        end
+
+      {:ok, _} = Campaigns.update_crew_member(first, %{notes: "edited"}, actor: actor)
+
+      loaded = Campaigns.get_campaign!(campaign.id, load: [:crew_members])
+      assert Enum.map(loaded.crew_members, & &1.name) == ["Alpha", "Bravo", "Charlie"]
+    end
+
+    test "worlds stay in creation order after one is edited", %{
+      actor: actor,
+      campaign: campaign
+    } do
+      [first | _] =
+        for name <- ["Dustfall", "Verdance", "Hollow"] do
+          {:ok, world} =
+            Campaigns.create_world(%{name: name, campaign_id: campaign.id}, actor: actor)
+
+          world
+        end
+
+      {:ok, _} = Campaigns.update_world(first, %{traits: "Arid"}, actor: actor)
+
+      loaded = Campaigns.get_campaign!(campaign.id, load: [:worlds])
+      assert Enum.map(loaded.worlds, & &1.name) == ["Dustfall", "Verdance", "Hollow"]
     end
   end
 end

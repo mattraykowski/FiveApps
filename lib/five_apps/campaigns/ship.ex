@@ -1,4 +1,8 @@
 defmodule FiveApps.Campaigns.Ship do
+  @moduledoc """
+  The crew's ship for a campaign.
+  """
+
   use Ash.Resource,
     otp_app: :five_apps,
     domain: FiveApps.Campaigns,
